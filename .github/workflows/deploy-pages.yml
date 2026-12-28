@@ -1,0 +1,84 @@
+# GitHub Pages へ自動ビルド＆デプロイする GitHub Actions ワークフロー
+# リポジトリの Settings > Pages > Build and deployment > Source を「GitHub Actions」に設定して使用します。
+name: Deploy to GitHub Pages
+
+on:
+  # main / master ブランチへのプッシュ時に自動デプロイ
+  push:
+    branches:
+      - main
+      - master
+  # GitHub の Actions タブから手動実行することも可能
+  workflow_dispatch:
+
+# GITHUB_TOKEN に GitHub Pages へのデプロイに必要な最小限の権限を付与
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同時実行によるデプロイ競合を防止（進行中のデプロイは中断せず待機）
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Static Bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@v4
+
+      - name: Node.js 環境をセットアップ
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: GitHub Pages 配信設定とベースパスを取得
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: 依存パッケージをインストール
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: TypeScript 型チェックを実行
+        run: npm run lint
+
+      - name: 本番バンドルをビルド
+        env:
+          # プロジェクトサイト (/<repo>/)・ユーザーサイト (/)・独自ドメイン (/) に自動対応
+          VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: npm run build
+
+      - name: ビルド成果物の整合性を検証
+        run: |
+          if [ ! -f dist/index.html ]; then
+            echo "Error: dist/index.html が生成されていません。" >&2
+            exit 1
+          fi
+          if [ ! -f dist/.nojekyll ]; then
+            touch dist/.nojekyll
+          fi
+
+      - name: GitHub Pages 用アーティファクトをアップロード
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: GitHub Pages へ公開
+        id: deployment
+        uses: actions/deploy-pages@v4

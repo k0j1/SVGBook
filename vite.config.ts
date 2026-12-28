@@ -4,8 +4,24 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+/**
+ * デプロイ先のベースパス（例: GitHub Pagesの "/repo-name/" やルート "/"）を正規化する。
+ * 環境変数 VITE_BASE_PATH が未指定または空の場合は "/" を返す。
+ */
+function resolveBasePath(rawBasePath?: string): string {
+  const trimmed = (rawBasePath ?? '').trim();
+  if (!trimmed || trimmed === '/') {
+    return '/';
+  }
+  const withLeadingSlash = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`;
+}
+
 export default defineConfig(() => {
+  const base = resolveBasePath(process.env.VITE_BASE_PATH);
+
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
@@ -24,6 +40,34 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+        },
+      },
+      // GitHub Pages 公開時に Jekyll 無効化 (.nojekyll) と SPA フォールバック (404.html) を自動生成する。
+      {
+        name: 'github-pages-static-artifacts',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          if (!fs.existsSync(distDir)) {
+            return;
+          }
+          try {
+            const nojekyllPath = path.resolve(distDir, '.nojekyll');
+            fs.writeFileSync(nojekyllPath, '', 'utf-8');
+
+            const indexPath = path.resolve(distDir, 'index.html');
+            const fallback404Path = path.resolve(distDir, '404.html');
+            if (fs.existsSync(indexPath)) {
+              fs.copyFileSync(indexPath, fallback404Path);
+            }
+          } catch (artifactError) {
+            const detail =
+              artifactError instanceof Error ? artifactError.message : String(artifactError);
+            throw new Error(`GitHub Pages 向け静的ファイルの生成に失敗しました: ${detail}`);
           }
         },
       },
