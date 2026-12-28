@@ -1,0 +1,2846 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Noto Sans JP", sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans JP", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* プレビュー用チェッカーボード背景（透過確認用） */
+.svg-checkerboard {
+  background-image:
+    linear-gradient(45deg, rgba(148, 163, 184, 0.14) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(148, 163, 184, 0.14) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.14) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.14) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* 24x24 製図ガイドグリッド背景（インスペクター用） */
+.svg-drafting-grid {
+  background-image:
+    linear-gradient(to right, rgba(37, 99, 235, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.14) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+/* ============================================================================
+ * SVGアイコン全体 & パーツ単位の個別アニメーション定義
+ * コンポジター最適化（transform / opacity）およびベクター線画トレースで設計
+ * ============================================================================ */
+
+/* --- 全体アニメーション用キーフレーム --- */
+@keyframes svg-hover-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-3.5px) scale(1.06); }
+  75% { transform: translateY(-1px) scale(1.02); }
+}
+
+@keyframes svg-hover-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3.5px); }
+}
+
+@keyframes svg-hover-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-9deg); }
+  55% { transform: rotate(8deg); }
+  80% { transform: rotate(-3deg); }
+}
+
+@keyframes svg-hover-pulse {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.1); }
+  70% { transform: scale(1.03); }
+}
+
+@keyframes svg-hover-spin {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(30deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes svg-hover-trace {
+  0% { stroke-dashoffset: 36; opacity: 0.55; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes svg-click-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.86); }
+  65% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@keyframes svg-click-spin-full {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes svg-click-flip-180 {
+  0% { transform: rotate(0deg); }
+  55% { transform: rotate(192deg); }
+  100% { transform: rotate(180deg); }
+}
+
+@keyframes svg-click-ring {
+  0%, 100% { transform: rotate(0deg); }
+  18% { transform: rotate(-16deg); }
+  38% { transform: rotate(15deg); }
+  58% { transform: rotate(-10deg); }
+  78% { transform: rotate(6deg); }
+}
+
+@keyframes svg-click-launch {
+  0% { transform: translate(0, 0) scale(1); }
+  35% { transform: translate(-2px, 2px) scale(0.93); }
+  70% { transform: translate(4px, -5px) scale(1.1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes svg-click-pulse-burst {
+  0% { transform: scale(1); opacity: 1; }
+  30% { transform: scale(1.22); opacity: 0.78; }
+  65% { transform: scale(0.95); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes svg-click-draw {
+  0% { stroke-dashoffset: 64; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* --- 交通・マップ向けスムーズ進行・交通流キーフレーム --- */
+@keyframes svg-hover-cruise-right {
+  0% { transform: translateX(-7px); opacity: 0.18; }
+  18% { transform: translateX(-3.5px); opacity: 1; }
+  82% { transform: translateX(4.5px); opacity: 1; }
+  100% { transform: translateX(8px); opacity: 0.18; }
+}
+
+@keyframes svg-hover-sail-cruise {
+  0% { transform: translate(-7px, 0.5px) rotate(-1.5deg); opacity: 0.2; }
+  20% { transform: translate(-3.5px, -1px) rotate(1deg); opacity: 1; }
+  50% { transform: translate(0.5px, 0.6px) rotate(-1deg); opacity: 1; }
+  80% { transform: translate(4.5px, -1px) rotate(1.5deg); opacity: 1; }
+  100% { transform: translate(8px, 0.5px) rotate(0deg); opacity: 0.2; }
+}
+
+@keyframes svg-hover-glide-ne {
+  0% { transform: translate(-5.5px, 5.5px); opacity: 0.18; }
+  20% { transform: translate(-2.5px, 2.5px); opacity: 1; }
+  80% { transform: translate(3.5px, -3.5px); opacity: 1; }
+  100% { transform: translate(6.5px, -6.5px); opacity: 0.18; }
+}
+
+@keyframes svg-hover-train-cruise {
+  0% { transform: translateY(-2.4px) scale(0.93); opacity: 0.72; }
+  30% { transform: translateY(-0.4px) scale(0.99); opacity: 1; }
+  80% { transform: translateY(1.8px) scale(1.07); opacity: 1; }
+  100% { transform: translateY(2.6px) scale(1.1); opacity: 0.68; }
+}
+
+@keyframes svg-hover-map-pan {
+  0%, 100% { transform: translateX(-2.2px) skewX(0deg); }
+  50% { transform: translateX(2.6px) skewX(-1.5deg); }
+}
+
+@keyframes svg-click-drive-through {
+  0% { transform: translateX(0); opacity: 1; }
+  38% { transform: translateX(13px); opacity: 0; }
+  44% { transform: translateX(-13px); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes svg-click-fly-through-ne {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  38% { transform: translate(11px, -11px) scale(0.92); opacity: 0; }
+  44% { transform: translate(-11px, 11px) scale(0.92); opacity: 0; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+
+@keyframes svg-click-express-surge {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  42% { transform: translateY(4px) scale(1.14); opacity: 0.22; }
+  52% { transform: translateY(-4px) scale(0.88); opacity: 0.22; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes svg-click-pin-guide-drop {
+  0% { transform: translateY(-7px) scale(0.92); opacity: 0.35; }
+  58% { transform: translateY(1.2px) scale(1.04); opacity: 1; }
+  80% { transform: translateY(-1px) scale(0.99); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes svg-part-traffic-flow {
+  0% { stroke-dashoffset: 18; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes svg-part-rail-flow {
+  0% { stroke-dashoffset: 4; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes svg-part-exhaust-stream {
+  0% { transform: translate(0.6px, -0.6px) scale(0.85); opacity: 0.95; }
+  60% { transform: translate(-1.8px, 1.8px) scale(1.15); opacity: 0.7; }
+  100% { transform: translate(-2.6px, 2.6px) scale(0.9); opacity: 0.15; }
+}
+
+@keyframes svg-part-beacon-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.24); opacity: 0.65; }
+}
+
+/* --- アニメーション中に追加描画されるモーション効果線キーフレーム --- */
+@keyframes svg-part-motion-arc-left {
+  0% { transform: translateX(1.2px) scale(0.92); opacity: 0; }
+  35% { transform: translateX(-0.6px) scale(1.02); opacity: 0.9; }
+  75% { transform: translateX(-1.5px) scale(1.05); opacity: 0.35; }
+  100% { transform: translateX(-1.8px) scale(1.05); opacity: 0; }
+}
+
+@keyframes svg-part-motion-arc-right {
+  0% { transform: translateX(-1.2px) scale(0.92); opacity: 0; }
+  35% { transform: translateX(0.6px) scale(1.02); opacity: 0.9; }
+  75% { transform: translateX(1.5px) scale(1.05); opacity: 0.35; }
+  100% { transform: translateX(1.8px) scale(1.05); opacity: 0; }
+}
+
+@keyframes svg-part-motion-splash-up {
+  0% { transform: translateY(1.4px) scale(0.85); opacity: 0; }
+  40% { transform: translateY(-0.8px) scale(1.06); opacity: 0.92; }
+  100% { transform: translateY(-2.4px) scale(0.95); opacity: 0; }
+}
+
+@keyframes svg-part-motion-trail-left {
+  0% { transform: translateX(1.8px); opacity: 0; }
+  35% { transform: translateX(0); opacity: 0.88; }
+  100% { transform: translateX(-2.4px); opacity: 0; }
+}
+
+@keyframes svg-part-motion-ripple-out {
+  0% { transform: scale(0.86); opacity: 0; }
+  35% { transform: scale(1.02); opacity: 0.85; }
+  100% { transform: scale(1.16); opacity: 0; }
+}
+
+/* --- ランプ発光・ハート鼓動線・肉球バリエーション・実在動物生体力学キーフレーム --- */
+@keyframes svg-part-lamp-glow {
+  0%, 100% { opacity: 0.22; filter: drop-shadow(0 0 0px currentColor); }
+  45% { opacity: 0.95; filter: drop-shadow(0 0 3.5px currentColor); }
+  65% { opacity: 0.78; filter: drop-shadow(0 0 2.2px currentColor); }
+}
+
+@keyframes svg-part-lamp-beam {
+  0%, 100% { transform: scaleY(0.82); opacity: 0.08; }
+  45% { transform: scaleY(1.04); opacity: 0.78; }
+  70% { transform: scaleY(0.98); opacity: 0.52; }
+}
+
+@keyframes svg-part-heart-ray {
+  0%, 100% { transform: scale(0.72); opacity: 0; }
+  20% { transform: scale(1.14); opacity: 0.92; }
+  38% { transform: scale(0.96); opacity: 0.35; }
+  54% { transform: scale(1.18); opacity: 0.95; }
+  80% { transform: scale(1.24); opacity: 0; }
+}
+
+@keyframes svg-part-paw-squish {
+  0%, 100% { transform: scale(1, 1); }
+  35% { transform: scale(1.12, 0.88); }
+  65% { transform: scale(0.96, 1.05); }
+}
+
+@keyframes svg-part-claw-peek {
+  0%, 20%, 100% { transform: translateY(1.3px) scaleY(0.35); opacity: 0.2; }
+  50%, 68% { transform: translateY(-0.8px) scaleY(1.1); opacity: 1; }
+}
+
+@keyframes svg-hover-paw-stamp {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  25% { transform: translateY(-2.4px) scale(1.06) rotate(-5deg); }
+  55% { transform: translateY(1px) scale(1.08, 0.92) rotate(2deg); }
+  75% { transform: translateY(-0.4px) scale(0.98, 1.03) rotate(0deg); }
+}
+
+@keyframes svg-part-paw-step-a {
+  0%, 100% { transform: scale(0.84) translateY(0.8px); opacity: 0.28; }
+  20%, 48% { transform: scale(1.04) translateY(0); opacity: 1; }
+  72% { transform: scale(0.92) translateY(0.4px); opacity: 0.45; }
+}
+
+@keyframes svg-part-paw-step-b {
+  0%, 42%, 100% { transform: scale(0.84) translateY(0.8px); opacity: 0.28; }
+  62%, 88% { transform: scale(1.04) translateY(0); opacity: 1; }
+}
+
+/* 駆ける駿馬: ギャロップの懸垂期・着地期ピッチングと四肢ドライブ */
+@keyframes svg-hover-horse-gallop {
+  0%, 100% { transform: translateY(0.6px) rotate(3deg); }
+  35% { transform: translateY(-2.4px) rotate(-5deg); }
+  68% { transform: translateY(-0.8px) rotate(1.5deg); }
+}
+
+@keyframes svg-part-gallop-front {
+  0%, 100% { transform: rotate(-20deg); }
+  45% { transform: rotate(22deg); }
+}
+
+@keyframes svg-part-gallop-hind {
+  0%, 100% { transform: rotate(22deg); }
+  45% { transform: rotate(-20deg); }
+}
+
+/* 跳ねるイルカ: 連続放物線サンプルを linear 補間し、顔出し→潜水→跳躍→頭からのダイブを滑らかに描画 */
+@keyframes svg-part-dolphin-leap {
+  0% { transform: translate(-3.0px, 7.6px) rotate(-28deg); opacity: 1; }
+  7% { transform: translate(-2.9px, 7.1px) rotate(-26deg); opacity: 1; }
+  14% { transform: translate(-3.1px, 8.2px) rotate(-30deg); opacity: 1; }
+  21% { transform: translate(-3.4px, 12.2px) rotate(-33deg); opacity: 1; }
+  28% { transform: translate(-3.4px, 15.6px) rotate(-35deg); opacity: 1; }
+  34% { transform: translate(-2.6px, 8.5px) rotate(-33deg); opacity: 1; }
+  40% { transform: translate(-1.9px, 3.2px) rotate(-24deg); opacity: 1; }
+  46% { transform: translate(-1.1px, -0.4px) rotate(-11deg); opacity: 1; }
+  52% { transform: translate(-0.4px, -2.2px) rotate(0deg); opacity: 1; }
+  55% { transform: translate(0.0px, -2.4px) rotate(6deg); opacity: 1; }
+  60% { transform: translate(0.6px, -1.8px) rotate(18deg); opacity: 1; }
+  66% { transform: translate(1.4px, 0.6px) rotate(34deg); opacity: 1; }
+  72% { transform: translate(2.1px, 4.7px) rotate(50deg); opacity: 1; }
+  77% { transform: translate(2.8px, 9.6px) rotate(60deg); opacity: 1; }
+  82% { transform: translate(3.4px, 15.6px) rotate(66deg); opacity: 1; }
+  85% { transform: translate(3.4px, 16.0px) rotate(66deg); opacity: 0; }
+  88% { transform: translate(-3.4px, 15.8px) rotate(-32deg); opacity: 0; }
+  91% { transform: translate(-3.3px, 13.6px) rotate(-31deg); opacity: 1; }
+  95% { transform: translate(-3.1px, 10.2px) rotate(-29deg); opacity: 1; }
+  100% { transform: translate(-3.0px, 7.6px) rotate(-28deg); opacity: 1; }
+}
+
+/* 羽ばたく鷲: 力強いダウンストロークと胴体の浮き上がり連動 */
+@keyframes svg-part-eagle-wing-left {
+  0%, 100% { transform: rotate(15deg) scaleY(1.05); }
+  42% { transform: rotate(-24deg) scaleY(0.84); }
+  72% { transform: rotate(6deg) scaleY(1); }
+}
+
+@keyframes svg-part-eagle-wing-right {
+  0%, 100% { transform: rotate(-15deg) scaleY(1.05); }
+  42% { transform: rotate(24deg) scaleY(0.84); }
+  72% { transform: rotate(-6deg) scaleY(1); }
+}
+
+@keyframes svg-part-eagle-body-lift {
+  0%, 100% { transform: translateY(1px); }
+  46% { transform: translateY(-2.2px); }
+  78% { transform: translateY(-0.2px); }
+}
+
+/* アフリカゾウ: どっしりとした歩み・大耳の扇ぎ・長い鼻の揺れ */
+@keyframes svg-hover-elephant-walk {
+  0%, 100% { transform: translateY(0) rotate(-1.6deg); }
+  25% { transform: translateY(-1px) rotate(0deg); }
+  50% { transform: translateY(0.3px) rotate(1.6deg); }
+  75% { transform: translateY(-1px) rotate(0deg); }
+}
+
+@keyframes svg-part-elephant-trunk {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  40%, 56% { transform: translate(-0.7px, -0.3px) rotate(-36deg); }
+}
+
+@keyframes svg-part-elephant-ear {
+  0%, 100% { transform: scaleX(1) rotate(0deg); }
+  45% { transform: scaleX(0.72) rotate(9deg); }
+  75% { transform: scaleX(1.04) rotate(-2deg); }
+}
+
+/* 森の牡鹿: 凛とした警戒から軽やかに跳ねるフォレストバウンド */
+@keyframes svg-hover-stag-bound {
+  0%, 100% { transform: translate(0, 0.4px) rotate(1.5deg); }
+  24% { transform: translate(-0.4px, 1px) rotate(3deg); }
+  54% { transform: translate(1.2px, -2.6px) rotate(-6deg); }
+  82% { transform: translate(0.4px, 0.2px) rotate(0deg); }
+}
+
+@keyframes svg-part-stag-antler {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-7deg); }
+  70% { transform: rotate(5deg); }
+}
+
+/* 優美な錦鯉: サイズ左外から優雅に泳ぎ現れ、尾びれを振って右外へ抜けていく遊泳軌道 */
+@keyframes svg-part-koi-swim-through {
+  0% { transform: translate(-24px, 0.8px) rotate(-2deg); }
+  25% { transform: translate(-11px, -1.2px) rotate(2deg); }
+  50% { transform: translate(0px, 1.0px) rotate(-2deg); }
+  75% { transform: translate(11px, -1.2px) rotate(2deg); }
+  100% { transform: translate(24px, 0.8px) rotate(-2deg); }
+}
+
+@keyframes svg-part-koi-tail-wag {
+  0%, 100% { transform: rotate(-11deg) scaleX(0.95); }
+  50% { transform: rotate(11deg) scaleX(1.03); }
+}
+
+@keyframes svg-part-koi-undulate {
+  0%, 100% { transform: rotate(-4.5deg) skewX(-3.5deg); }
+  50% { transform: rotate(4.5deg) skewX(3.5deg); }
+}
+
+@keyframes svg-part-koi-fin-left {
+  0%, 100% { transform: rotate(6deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+@keyframes svg-part-koi-fin-right {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(22deg); }
+}
+
+/* 朝焼けの太陽: 地平線に底辺を密着させたまま太陽円が段々大きく膨らむ日の出 */
+@keyframes svg-part-sunrise-grow {
+  0% { transform: scale(0.16); opacity: 0.4; }
+  14% { transform: scale(0.32); opacity: 0.94; }
+  68% { transform: scale(1.08); opacity: 1; }
+  84% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(0.16); opacity: 0.4; }
+}
+
+@keyframes svg-part-sunrise-ray {
+  0%, 18% { transform: scale(0.65); opacity: 0.14; }
+  66%, 84% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(0.65); opacity: 0.14; }
+}
+
+/* そよ風と若葉: 木の葉のさらさらとした揺らぎ（せせらぎ）と流れるそよ風気流 */
+@keyframes svg-part-leaf-rustle {
+  0%, 100% { transform: rotate(0deg) skewX(0deg); }
+  18% { transform: rotate(4.8deg) skewX(-1.8deg); }
+  30% { transform: rotate(2.0deg) skewX(0.8deg); }
+  44% { transform: rotate(7.2deg) skewX(-2.8deg); }
+  56% { transform: rotate(3.6deg) skewX(-0.8deg); }
+  68% { transform: rotate(5.8deg) skewX(-2.0deg); }
+  84% { transform: rotate(-1.4deg) skewX(0.8deg); }
+}
+
+@keyframes svg-part-breeze-flow {
+  0% { stroke-dashoffset: 24; transform: translateX(-1.4px); opacity: 0; }
+  25% { opacity: 0.85; }
+  70% { opacity: 0.72; }
+  100% { stroke-dashoffset: -14; transform: translateX(1.8px); opacity: 0; }
+}
+
+/* 駆ける駿馬: 左画面外からギャロップのリズムで駆け抜け右画面外へ消える疾走軌道 */
+@keyframes svg-part-horse-gallop-through {
+  0% { transform: translate(-25px, 0.7px) rotate(2.5deg); }
+  12.5% { transform: translate(-18.75px, -1.4px) rotate(-3.5deg); }
+  25% { transform: translate(-12.5px, 0.7px) rotate(2.5deg); }
+  37.5% { transform: translate(-6.25px, -1.4px) rotate(-3.5deg); }
+  50% { transform: translate(0px, 0.7px) rotate(2.5deg); }
+  62.5% { transform: translate(6.25px, -1.4px) rotate(-3.5deg); }
+  75% { transform: translate(12.5px, 0.7px) rotate(2.5deg); }
+  87.5% { transform: translate(18.75px, -1.4px) rotate(-3.5deg); }
+  100% { transform: translate(25px, 0.7px) rotate(2.5deg); }
+}
+
+/* 心電図パルス: 実機生体モニターのような残光波形＋発光電子ビーム走査＋先端輝点 */
+@keyframes svg-part-ecg-afterglow {
+  0%, 100% { opacity: 0.24; }
+  32% { opacity: 0.36; }
+  62% { opacity: 0.28; }
+}
+
+@keyframes svg-part-ecg-sweep-beam {
+  0% { stroke-dashoffset: 34; opacity: 0.2; }
+  4% { opacity: 1; }
+  76% { opacity: 1; }
+  83% { stroke-dashoffset: -100; opacity: 0; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+
+@keyframes svg-part-ecg-sweep-dot {
+  0% { stroke-dashoffset: 1.8; opacity: 0; }
+  4% { opacity: 1; }
+  60% { opacity: 1; }
+  62% { stroke-dashoffset: -98.5; opacity: 0.95; }
+  66% { stroke-dashoffset: -103; opacity: 0; }
+  100% { stroke-dashoffset: -103; opacity: 0; }
+}
+
+/* 教育カテゴリ刷新キーフレーム: 卒業帽・開いた本・原子軌道・三角フラスコ・電球・鉛筆・認定賞・計算機 */
+@keyframes svg-part-grad-cap-toss {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  18% { transform: translateY(0.9px) rotate(-2deg); }
+  46% { transform: translateY(-3.2px) rotate(-7deg); }
+  68% { transform: translateY(-1.8px) rotate(3deg); }
+  86% { transform: translateY(0.3px) rotate(-1deg); }
+}
+
+@keyframes svg-part-grad-confetti {
+  0%, 24% { transform: translateY(1.2px) scale(0.4); opacity: 0; }
+  48% { transform: translateY(-1.6px) scale(1.08); opacity: 0.95; }
+  78% { transform: translateY(-2.4px) scale(0.9); opacity: 0.35; }
+  100% { transform: translateY(-2.8px) scale(0.5); opacity: 0; }
+}
+
+@keyframes svg-part-book-page-flip {
+  0% { transform: scaleX(1) skewY(0deg); opacity: 0; }
+  12% { transform: scaleX(1) skewY(0deg); opacity: 0.92; }
+  36% { transform: scaleX(0.35) skewY(-10deg); opacity: 0.95; }
+  50% { transform: scaleX(0.02) skewY(-14deg); opacity: 0.75; }
+  68% { transform: scaleX(-0.55) skewY(8deg); opacity: 0.92; }
+  88% { transform: scaleX(-1) skewY(0deg); opacity: 0.85; }
+  100% { transform: scaleX(-1) skewY(0deg); opacity: 0; }
+}
+
+@keyframes svg-part-book-line-read {
+  0%, 100% { opacity: 0.45; }
+  35%, 65% { opacity: 1; }
+}
+
+@keyframes svg-part-atom-electron-orbit {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -100; }
+}
+
+@keyframes svg-part-flask-bubble-rise {
+  0% { transform: translate(0, 2.2px) scale(0.55); opacity: 0; }
+  25% { transform: translate(-0.4px, 0.5px) scale(1); opacity: 0.95; }
+  68% { transform: translate(0.5px, -2.4px) scale(1.05); opacity: 0.85; }
+  100% { transform: translate(0.1px, -4.4px) scale(0.45); opacity: 0; }
+}
+
+@keyframes svg-part-flask-liquid-boil {
+  0%, 100% { opacity: 0.78; }
+  50% { opacity: 1; }
+}
+
+@keyframes svg-part-bulb-ignite {
+  0%, 100% { opacity: 0.55; filter: drop-shadow(0 0 0px currentColor); }
+  40%, 62% { opacity: 1; filter: drop-shadow(0 0 3.2px currentColor); }
+}
+
+@keyframes svg-part-idea-ray-burst {
+  0%, 100% { transform: scale(0.65); opacity: 0; }
+  35%, 62% { transform: scale(1.08); opacity: 0.95; }
+  86% { transform: scale(1.16); opacity: 0; }
+}
+
+@keyframes svg-part-pencil-write-move {
+  0% { transform: translate(-1.8px, 0.5px) rotate(-3deg); }
+  20% { transform: translate(0.2px, -0.4px) rotate(2deg); }
+  40% { transform: translate(2.2px, 0.4px) rotate(-2deg); }
+  60% { transform: translate(4.3px, -0.4px) rotate(2deg); }
+  80% { transform: translate(6.3px, 0.3px) rotate(-1deg); }
+  90% { transform: translate(3.2px, -1.4px) rotate(-6deg); }
+  100% { transform: translate(-1.8px, 0.5px) rotate(-3deg); }
+}
+
+@keyframes svg-part-pencil-ink-trace {
+  0% { stroke-dashoffset: 100; opacity: 0.35; }
+  80% { stroke-dashoffset: 0; opacity: 1; }
+  92% { stroke-dashoffset: 0; opacity: 0.8; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes svg-part-award-star-gleam {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; filter: drop-shadow(0 0 0px currentColor); }
+  45% { transform: scale(1.16) rotate(8deg); opacity: 1; filter: drop-shadow(0 0 2.5px currentColor); }
+  75% { transform: scale(0.98) rotate(-3deg); opacity: 0.95; }
+}
+
+@keyframes svg-part-ribbon-flutter-l {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(8deg); }
+  70% { transform: rotate(-5deg); }
+}
+
+@keyframes svg-part-ribbon-flutter-r {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-8deg); }
+  70% { transform: rotate(5deg); }
+}
+
+@keyframes svg-part-calc-key-press {
+  0%, 100% { transform: scale(1); opacity: 0.72; }
+  30% { transform: scale(0.72); opacity: 1; }
+  60% { transform: scale(1.1); opacity: 1; }
+}
+
+@keyframes svg-part-calc-display-flash {
+  0%, 48%, 100% { opacity: 0.45; transform: scaleX(0.75); }
+  62%, 88% { opacity: 1; transform: scaleX(1.06); }
+}
+
+/* --- 8カテゴリ向け 実物挙動ベース・精密アニメーションキーフレーム --- */
+
+/* UI: フォーカス照準ロック・スキャンライン・フェーダー・トグルスイッチ */
+@keyframes svg-part-focus-lock-in {
+  0%, 100% { transform: scale(1.06); }
+  45%, 65% { transform: scale(0.9); }
+}
+
+@keyframes svg-part-scan-beam-y {
+  0%, 100% { transform: translateY(-4.5px); opacity: 0.25; }
+  15% { opacity: 0.92; }
+  50% { transform: translateY(4.5px); opacity: 0.92; }
+  85% { opacity: 0.92; }
+}
+
+@keyframes svg-part-fader-slide-a {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(3.2px); }
+  75% { transform: translateX(-1.4px); }
+}
+
+@keyframes svg-part-fader-slide-b {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(-3.2px); }
+  75% { transform: translateX(1.2px); }
+}
+
+@keyframes svg-part-toggle-thumb-slide {
+  0%, 18%, 100% { transform: translateX(0); }
+  42%, 78% { transform: translateX(6.5px); }
+}
+
+/* テック: 歯車駆動・アップロード連続流・基板通電パルス・充電バー */
+@keyframes svg-part-gear-spin-slow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes svg-part-upload-stream {
+  0% { transform: translateY(2px); opacity: 0.15; }
+  35% { transform: translateY(0); opacity: 1; }
+  78% { transform: translateY(-2.4px); opacity: 1; }
+  100% { transform: translateY(-3.4px); opacity: 0.1; }
+}
+
+@keyframes svg-part-circuit-pulse {
+  0% { stroke-dashoffset: 28; opacity: 0.2; }
+  12% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { stroke-dashoffset: -102; opacity: 0; }
+}
+
+@keyframes svg-part-battery-charge-bar {
+  0%, 15% { opacity: 0.16; transform: scaleY(0.8); }
+  40%, 82% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0.16; transform: scaleY(0.8); }
+}
+
+/* EC: カート投入・配送トラック通過・ギフト開封・レシート印字・コイン投入・カードスキャン */
+@keyframes svg-part-cart-item-drop {
+  0%, 12% { transform: translateY(-5.5px) scale(0.75); opacity: 0; }
+  30% { transform: translateY(-2.8px) scale(1); opacity: 1; }
+  58% { transform: translateY(0.8px) scale(0.96); opacity: 1; }
+  74%, 100% { transform: translateY(1.2px) scale(0.6); opacity: 0; }
+}
+
+@keyframes svg-part-cart-bounce-load {
+  0%, 48%, 100% { transform: translateY(0); }
+  62% { transform: translateY(1.3px); }
+  78% { transform: translateY(-0.6px); }
+}
+
+@keyframes svg-part-truck-drive-through {
+  0% { transform: translate(-25px, 0); }
+  25% { transform: translate(-12.5px, -0.5px); }
+  50% { transform: translate(0px, 0.3px); }
+  75% { transform: translate(12.5px, -0.5px); }
+  100% { transform: translate(25px, 0); }
+}
+
+@keyframes svg-part-gift-lid-pop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  36% { transform: translateY(-2.6px) rotate(-6deg); }
+  62% { transform: translateY(-1.8px) rotate(4deg); }
+}
+
+@keyframes svg-part-receipt-print-line {
+  0%, 14% { stroke-dashoffset: 100; opacity: 0.2; }
+  46%, 86% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.35; }
+}
+
+@keyframes svg-part-coin-drop-slot {
+  0% { transform: translateY(-4.2px) scale(0.92); opacity: 0; }
+  22% { transform: translateY(-2.2px) scale(1); opacity: 1; }
+  62% { transform: translateY(3.4px) scale(0.98); opacity: 1; }
+  78%, 100% { transform: translateY(5.6px) scale(0.82); opacity: 0; }
+}
+
+@keyframes svg-part-card-scan-swipe {
+  0% { transform: translateX(-6px); opacity: 0; }
+  25% { opacity: 0.95; }
+  75% { opacity: 0.95; }
+  100% { transform: translateX(6px); opacity: 0; }
+}
+
+/* メディア: スピーカー低音・音波放射・イコライザー・録画REC点滅 */
+@keyframes svg-part-speaker-thump {
+  0%, 100% { transform: scale(1); }
+  24% { transform: scale(1.08, 0.96); }
+  48% { transform: scale(0.98, 1.03); }
+  72% { transform: scale(1.05, 0.98); }
+}
+
+@keyframes svg-part-signal-wave-out {
+  0% { transform: scale(0.84); opacity: 0.15; }
+  45% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1.16); opacity: 0.15; }
+}
+
+@keyframes svg-part-eq-bar-a {
+  0%, 100% { transform: scaleY(0.35); }
+  35% { transform: scaleY(1.05); }
+  68% { transform: scaleY(0.55); }
+}
+
+@keyframes svg-part-eq-bar-b {
+  0%, 100% { transform: scaleY(0.95); }
+  40% { transform: scaleY(0.32); }
+  75% { transform: scaleY(1.08); }
+}
+
+@keyframes svg-part-eq-bar-c {
+  0%, 100% { transform: scaleY(0.5); }
+  28% { transform: scaleY(1.06); }
+  58% { transform: scaleY(0.3); }
+  84% { transform: scaleY(0.85); }
+}
+
+@keyframes svg-part-rec-led-blink {
+  0%, 45%, 100% { opacity: 1; transform: scale(1); }
+  55%, 88% { opacity: 0.18; transform: scale(0.85); }
+}
+
+/* 通信: 封筒開閉・手紙覗き・チャット入力・電話着信振動・地球儀自転・紙飛行機送信 */
+@keyframes svg-part-envelope-flap-open {
+  0%, 100% { transform: scaleY(1); }
+  40%, 62% { transform: scaleY(-0.55); }
+}
+
+@keyframes svg-part-letter-peek-up {
+  0%, 18%, 100% { transform: translateY(2.2px); opacity: 0; }
+  44%, 64% { transform: translateY(-1.8px); opacity: 0.95; }
+}
+
+@keyframes svg-part-typing-dot-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.55; }
+  30% { transform: translateY(-2.4px); opacity: 1; }
+}
+
+@keyframes svg-part-phone-ring-vib {
+  0%, 56%, 100% { transform: rotate(0deg); }
+  8% { transform: rotate(-11deg); }
+  16% { transform: rotate(10deg); }
+  24% { transform: rotate(-9deg); }
+  32% { transform: rotate(8deg); }
+  40% { transform: rotate(-5deg); }
+  48% { transform: rotate(3deg); }
+}
+
+@keyframes svg-part-globe-meridian-spin {
+  0%, 100% { transform: scaleX(1); }
+  25% { transform: scaleX(0.32); }
+  50% { transform: scaleX(1.08); }
+  75% { transform: scaleX(0.32); }
+}
+
+@keyframes svg-part-plane-send-through {
+  0% { transform: translate(-20px, 20px) scale(0.86); opacity: 0.2; }
+  16% { opacity: 1; }
+  50% { transform: translate(0px, 0px) scale(1); opacity: 1; }
+  84% { opacity: 1; }
+  100% { transform: translate(20px, -20px) scale(0.86); opacity: 0.2; }
+}
+
+/* 安全・管理: 施錠スナップ・解錠オープン・フォルダ文書・瞳見渡し＆瞬き・ゴミ箱フタ＆投入・鍵回転 */
+@keyframes svg-part-shackle-lock-snap {
+  0%, 100% { transform: translateY(0); }
+  26% { transform: translateY(-2.2px); }
+  48% { transform: translateY(0.3px); }
+  60% { transform: translateY(0); }
+}
+
+@keyframes svg-part-shackle-unlock-open {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45%, 70% { transform: translateY(-2px) rotate(-14deg); }
+}
+
+@keyframes svg-part-folder-doc-peek {
+  0%, 100% { transform: translateY(1.6px); opacity: 0; }
+  35%, 72% { transform: translateY(-1.8px); opacity: 0.95; }
+}
+
+@keyframes svg-part-eye-look-around {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-1.8px); }
+  52% { transform: translateX(1.8px); }
+  76% { transform: translateX(0); }
+}
+
+@keyframes svg-part-eye-blink-natural {
+  0%, 74%, 100% { transform: scaleY(1); }
+  84% { transform: scaleY(0.08); }
+  92% { transform: scaleY(1); }
+}
+
+@keyframes svg-part-trash-lid-open {
+  0%, 100% { transform: rotate(0deg); }
+  28%, 68% { transform: rotate(-28deg); }
+}
+
+@keyframes svg-part-trash-paper-drop {
+  0%, 24% { transform: translateY(-4.5px) scale(0.6); opacity: 0; }
+  42% { transform: translateY(-2.2px) scale(1); opacity: 1; }
+  66% { transform: translateY(2.2px) scale(0.75); opacity: 0.9; }
+  78%, 100% { transform: translateY(3.5px) scale(0.4); opacity: 0; }
+}
+
+@keyframes svg-part-key-unlock-turn {
+  0%, 18%, 100% { transform: translateX(0) rotate(0deg); }
+  36% { transform: translateX(1.8px) rotate(0deg); }
+  62%, 78% { transform: translateX(1.8px) rotate(-52deg); }
+}
+
+/* デザイン: 絞りシャッター・色見本扇展開・プリズム分光・ブラシストローク */
+@keyframes svg-part-aperture-snap {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  42% { transform: rotate(36deg) scale(0.86); }
+  70% { transform: rotate(-8deg) scale(1.02); }
+}
+
+@keyframes svg-part-swatch-fan-mid {
+  0%, 100% { transform: rotate(0deg); }
+  45%, 68% { transform: rotate(10deg); }
+}
+
+@keyframes svg-part-swatch-fan-back {
+  0%, 100% { transform: rotate(0deg); }
+  45%, 68% { transform: rotate(18deg); }
+}
+
+@keyframes svg-part-prism-ray-out {
+  0% { stroke-dashoffset: 100; opacity: 0.2; }
+  48%, 82% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.25; }
+}
+
+@keyframes svg-part-brush-sweep {
+  0%, 100% { transform: translate(-1.6px, 0.5px) rotate(-8deg); }
+  45% { transform: translate(2.4px, -0.5px) rotate(8deg); }
+  78% { transform: translate(0.2px, 0.3px) rotate(-2deg); }
+}
+
+/* ビジネス: 天秤連動・工程ガント伸長・矢命中・棒グラフ上昇・砂時計反転＆砂落下 */
+@keyframes svg-part-scale-beam-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  28% { transform: rotate(-9deg); }
+  72% { transform: rotate(9deg); }
+}
+
+@keyframes svg-part-scale-pan-left {
+  0%, 100% { transform: translateY(0); }
+  28% { transform: translateY(1.4px); }
+  72% { transform: translateY(-1.4px); }
+}
+
+@keyframes svg-part-scale-pan-right {
+  0%, 100% { transform: translateY(0); }
+  28% { transform: translateY(-1.4px); }
+  72% { transform: translateY(1.4px); }
+}
+
+@keyframes svg-part-gantt-grow-x {
+  0%, 12% { transform: scaleX(0.32); opacity: 0.55; }
+  52%, 86% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(0.32); opacity: 0.55; }
+}
+
+@keyframes svg-part-arrow-strike-in {
+  0% { transform: translate(5.5px, -5.5px); opacity: 0; }
+  22% { opacity: 1; }
+  48% { transform: translate(-0.4px, 0.4px); opacity: 1; }
+  62%, 90% { transform: translate(0, 0); opacity: 1; }
+  100% { transform: translate(0, 0); opacity: 0.35; }
+}
+
+@keyframes svg-part-bar-rise-loop {
+  0%, 14% { transform: scaleY(0.25); }
+  52%, 82% { transform: scaleY(1); }
+  100% { transform: scaleY(0.25); }
+}
+
+@keyframes svg-part-hourglass-flip {
+  0%, 66% { transform: rotate(0deg); }
+  88%, 100% { transform: rotate(180deg); }
+}
+
+@keyframes svg-part-sand-fall {
+  0% { transform: translateY(-1.8px); opacity: 0; }
+  25% { opacity: 1; }
+  62% { transform: translateY(2.8px); opacity: 1; }
+  70%, 100% { transform: translateY(3.2px); opacity: 0; }
+}
+
+/* ヘッドホン: 左右イヤーカップ外側への音漏れ波 */
+@keyframes svg-part-sound-leak-left {
+  0% { transform: translateX(0.9px) scale(0.84); opacity: 0; }
+  28% { transform: translateX(-0.2px) scale(1); opacity: 0.95; }
+  72% { transform: translateX(-1.3px) scale(1.08); opacity: 0.55; }
+  100% { transform: translateX(-2px) scale(1.14); opacity: 0; }
+}
+
+@keyframes svg-part-sound-leak-right {
+  0% { transform: translateX(-0.9px) scale(0.84); opacity: 0; }
+  28% { transform: translateX(0.2px) scale(1); opacity: 0.95; }
+  72% { transform: translateX(1.3px) scale(1.08); opacity: 0.55; }
+  100% { transform: translateX(2px) scale(1.14); opacity: 0; }
+}
+
+/* 連桁の音符: 4種類の音楽記号（♫・♪・♬・ト音記号）が順に入れ替わり出現 */
+@keyframes svg-part-note-cycle-1 {
+  0% { opacity: 0; transform: translateY(2.4px) scale(0.84); }
+  5% { opacity: 1; transform: translateY(-0.4px) scale(1.03); }
+  19% { opacity: 1; transform: translateY(-0.6px) scale(1); }
+  24%, 100% { opacity: 0; transform: translateY(-2.6px) scale(0.86); }
+}
+
+@keyframes svg-part-note-cycle-2 {
+  0%, 24% { opacity: 0; transform: translateY(2.4px) scale(0.84); }
+  30% { opacity: 1; transform: translateY(-0.4px) scale(1.03); }
+  44% { opacity: 1; transform: translateY(-0.6px) scale(1); }
+  49%, 100% { opacity: 0; transform: translateY(-2.6px) scale(0.86); }
+}
+
+@keyframes svg-part-note-cycle-3 {
+  0%, 49% { opacity: 0; transform: translateY(2.4px) scale(0.84); }
+  55% { opacity: 1; transform: translateY(-0.4px) scale(1.03); }
+  69% { opacity: 1; transform: translateY(-0.6px) scale(1); }
+  74%, 100% { opacity: 0; transform: translateY(-2.6px) scale(0.86); }
+}
+
+@keyframes svg-part-note-cycle-4 {
+  0%, 74% { opacity: 0; transform: translateY(2.4px) scale(0.84); }
+  80% { opacity: 1; transform: translateY(-0.4px) scale(1.03); }
+  94% { opacity: 1; transform: translateY(-0.6px) scale(1); }
+  100% { opacity: 0; transform: translateY(-2.6px) scale(0.86); }
+}
+
+/* メール封筒: 封筒本体が下がってスペースを作り、蓋が上へ開いて手紙が中から引き出される */
+@keyframes svg-part-envelope-body-settle {
+  0%, 10%, 92%, 100% { transform: translateY(0); }
+  18%, 82% { transform: translateY(3px); }
+}
+
+@keyframes svg-part-envelope-flap-unseal {
+  0%, 10%, 92%, 100% { transform: translateY(0) scaleY(1); }
+  18% { transform: translateY(3px) scaleY(1); }
+  29% { transform: translateY(3px) scaleY(0.06); }
+  42%, 72% { transform: translateY(3px) scaleY(-0.92); }
+  82% { transform: translateY(3px) scaleY(1); }
+}
+
+@keyframes svg-part-envelope-letter-rise {
+  0%, 34% { transform: translateY(6.4px); opacity: 0; }
+  40% { opacity: 1; }
+  52%, 68% { transform: translateY(-0.3px); opacity: 1; }
+  77% { transform: translateY(6.4px); opacity: 0; }
+  100% { transform: translateY(6.4px); opacity: 0; }
+}
+
+/* チャット吹き出し: 左右から交互に吹き出しが登場し下へスクロールしていく会話ストリーム */
+@keyframes svg-part-chat-static-hide {
+  0%, 100% { opacity: 0; }
+}
+
+@keyframes svg-part-chat-scroll-from-left {
+  0% { transform: translate(-8px, 19px) scale(0.84); opacity: 0; }
+  12% { transform: translate(0, 15.8px) scale(1); opacity: 1; }
+  86% { transform: translate(0, -1.8px) scale(1); opacity: 1; }
+  100% { transform: translate(0, -6.5px) scale(0.95); opacity: 0; }
+}
+
+@keyframes svg-part-chat-scroll-from-right {
+  0% { transform: translate(8px, 19px) scale(0.84); opacity: 0; }
+  12% { transform: translate(0, 15.8px) scale(1); opacity: 1; }
+  86% { transform: translate(0, -1.8px) scale(1); opacity: 1; }
+  100% { transform: translate(0, -6.5px) scale(0.95); opacity: 0; }
+}
+
+/* 通知ベル: ベル本体と下部クラッパー（振り子）が慣性位相差で連動スイング */
+@keyframes svg-part-bell-dome-swing {
+  0%, 100% { transform: rotate(0deg); }
+  18% { transform: rotate(-15deg); }
+  44% { transform: rotate(15deg); }
+  68% { transform: rotate(-9deg); }
+  86% { transform: rotate(6deg); }
+}
+
+@keyframes svg-part-bell-clapper-swing {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  22% { transform: translateX(2.4px) rotate(-18deg); }
+  48% { transform: translateX(-2.4px) rotate(18deg); }
+  72% { transform: translateX(1.5px) rotate(-11deg); }
+  90% { transform: translateX(-0.9px) rotate(7deg); }
+}
+
+/* 二段階認証シールド: 緑色チェックマークを一筆で鮮やかに手書き描画 */
+@keyframes svg-part-check-base-hide {
+  0%, 100% { opacity: 0; }
+}
+
+@keyframes svg-part-green-check-draw {
+  0%, 10% { stroke-dashoffset: 100; opacity: 0.2; }
+  18% { opacity: 1; }
+  54%, 84% { stroke-dashoffset: 0; opacity: 1; }
+  96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+/* 成長トレンド: 右肩上がりの折れ線と先端矢印を一筆で描き切る */
+@keyframes svg-part-growth-line-draw {
+  0%, 8% { stroke-dashoffset: 100; opacity: 0.15; }
+  14% { opacity: 1; }
+  58%, 86% { stroke-dashoffset: 0; opacity: 1; }
+  96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes svg-part-growth-arrow-head {
+  0%, 50% { stroke-dashoffset: 100; opacity: 0; }
+  54% { opacity: 1; }
+  68%, 86% { stroke-dashoffset: 0; opacity: 1; }
+  96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes svg-part-growth-area-reveal {
+  0%, 12% { opacity: 0.08; transform: scaleY(0.25); }
+  62%, 86% { opacity: 1; transform: scaleY(1); }
+  98%, 100% { opacity: 0.08; transform: scaleY(0.25); }
+}
+
+/* SNS: いいねポップ・放射バースト・高評価チルト・リポスト回転・フォロー＋弾み */
+@keyframes svg-part-sns-like-pop {
+  0%, 14%, 100% { transform: scale(1); }
+  26% { transform: scale(0.76); }
+  46% { transform: scale(1.24); }
+  62% { transform: scale(0.95); }
+  76% { transform: scale(1.04); }
+}
+
+@keyframes svg-part-sns-like-ray {
+  0%, 34% { transform: scale(0.5); opacity: 0; }
+  52% { transform: scale(1.08); opacity: 1; }
+  78%, 100% { transform: scale(1.28); opacity: 0; }
+}
+
+@keyframes svg-part-sns-thumb-pop {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  32% { transform: rotate(-14deg) translateY(-1.4px); }
+  58% { transform: rotate(5deg) translateY(0.2px); }
+}
+
+@keyframes svg-part-sns-repost-spin {
+  0%, 18% { transform: rotate(0deg); }
+  62%, 100% { transform: rotate(180deg); }
+}
+
+@keyframes svg-part-sns-follow-plus-pop {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  36% { transform: scale(1.28) rotate(90deg); }
+  64% { transform: scale(0.94) rotate(90deg); }
+  82% { transform: scale(1) rotate(90deg); }
+}
+
+/* 皇帝ペンギン: 左右に重心移動する愛らしいよちよち歩きとフリッパーのバランス */
+@keyframes svg-hover-penguin-waddle {
+  0%, 100% { transform: rotate(0deg) translate(0, 0); }
+  25% { transform: rotate(-11deg) translate(-1.3px, -0.8px); }
+  50% { transform: rotate(0deg) translate(0, 0.3px); }
+  75% { transform: rotate(11deg) translate(1.3px, -0.8px); }
+}
+
+@keyframes svg-part-penguin-flipper-l {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(22deg); }
+  75% { transform: rotate(-8deg); }
+}
+
+@keyframes svg-part-penguin-flipper-r {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(8deg); }
+  75% { transform: rotate(-22deg); }
+}
+
+/* --- パーツ単位の精密アニメーションキーフレーム --- */
+
+/* 針の探索揺れ（コンパス等） */
+@keyframes svg-part-needle-seek {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(38deg); }
+  55% { transform: rotate(-28deg); }
+  80% { transform: rotate(14deg); }
+}
+
+/* 連続回転（車輪・軌道・絞り・結晶） */
+@keyframes svg-part-spin-cw {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes svg-part-spin-ccw {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+
+/* 絞り羽根の軽快な開閉回転 */
+@keyframes svg-part-shutter {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  45% { transform: rotate(42deg) scale(0.92); }
+  75% { transform: rotate(-10deg) scale(1.03); }
+}
+
+/* 上下スライド・浮上（レイヤー・蓋・シャックル・太陽） */
+@keyframes svg-part-lift-up {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-2.6px); }
+}
+
+@keyframes svg-part-drop-down {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(2.2px); }
+}
+
+/* 左右スライド（スライダーノブ・タイムライン・電車・瞳） */
+@keyframes svg-part-slide-right {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(2.6px); }
+}
+
+@keyframes svg-part-slide-left {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(-2.6px); }
+}
+
+/* 湯気・アップロード矢印の上昇フェード */
+@keyframes svg-part-steam-rise {
+  0% { transform: translateY(1.5px); opacity: 0.35; }
+  50% { transform: translateY(-2.2px); opacity: 1; }
+  100% { transform: translateY(-4px); opacity: 0.25; }
+}
+
+/* 雨粒の連続落下 */
+@keyframes svg-part-rain-fall {
+  0% { transform: translate(0.8px, -1.6px); opacity: 0.25; }
+  50% { transform: translate(-0.4px, 0.8px); opacity: 1; }
+  100% { transform: translate(-1.4px, 2.8px); opacity: 0.2; }
+}
+
+/* 波のゆらぎ（海・音波） */
+@keyframes svg-part-wave-sway {
+  0%, 100% { transform: translateX(0); }
+  35% { transform: translateX(1.8px); }
+  70% { transform: translateX(-1.8px); }
+}
+
+/* 羽ばたき・耳・ページの開閉（左右対称） */
+@keyframes svg-part-flap-left {
+  0%, 100% { transform: rotate(0deg) scaleX(1); }
+  45% { transform: rotate(-14deg) scaleX(0.88); }
+}
+
+@keyframes svg-part-flap-right {
+  0%, 100% { transform: rotate(0deg) scaleX(1); }
+  45% { transform: rotate(14deg) scaleX(0.88); }
+}
+
+/* 振り子・尻尾・タグ・ベルの揺れ */
+@keyframes svg-part-swing {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-14deg); }
+  60% { transform: rotate(12deg); }
+  85% { transform: rotate(-5deg); }
+}
+
+/* 天秤・ハンドル・シーソーの傾き */
+@keyframes svg-part-tilt-see-saw {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-10deg); }
+  70% { transform: rotate(10deg); }
+}
+
+/* 心拍の二段脈動（ドクン・ドクン） */
+@keyframes svg-part-heartbeat {
+  0%, 100% { transform: scale(1); }
+  18% { transform: scale(1.18); }
+  34% { transform: scale(0.98); }
+  50% { transform: scale(1.13); }
+  72% { transform: scale(1); }
+}
+
+/* 瞬き（フクロウ・猫・目・カーソル） */
+@keyframes svg-part-blink {
+  0%, 40%, 100% { opacity: 1; transform: scaleY(1); }
+  55% { opacity: 0.2; transform: scaleY(0.18); }
+}
+
+/* 端末カーソル・LEDの点滅 */
+@keyframes svg-part-cursor-blink {
+  0%, 45%, 100% { opacity: 1; }
+  55%, 85% { opacity: 0.15; }
+}
+
+/* 電波・光線の順次放射 */
+@keyframes svg-part-signal-ripple {
+  0% { opacity: 0.25; transform: scale(0.88); }
+  50% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0.35; transform: scale(1); }
+}
+
+/* チャット入力ドット・キーの順次バウンス */
+@keyframes svg-part-dot-hop {
+  0%, 100% { transform: translateY(0); opacity: 0.65; }
+  40% { transform: translateY(-2.5px); opacity: 1; }
+}
+
+/* ターゲット矢・ロケットの斜め射出 */
+@keyframes svg-part-dart-shoot {
+  0% { transform: translate(2.5px, -2.5px); opacity: 0.5; }
+  55% { transform: translate(-0.8px, 0.8px); opacity: 1; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+/* 閃光・電球・ダイヤの輝き */
+@keyframes svg-part-sparkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  35% { opacity: 0.35; transform: scale(1.18); }
+  70% { opacity: 1; transform: scale(0.96); }
+}
+
+/* フォーカス枠の四隅拡張 */
+@keyframes svg-part-expand-out {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+}
+
+/* パーツ単体のストローク描画 */
+@keyframes svg-part-stroke-draw {
+  0% { stroke-dashoffset: 48; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* 筆記具の往復ストローク */
+@keyframes svg-part-scribble {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-1.6px, 1.4px) rotate(-6deg); }
+  55% { transform: translate(1.4px, -0.8px) rotate(5deg); }
+  80% { transform: translate(-0.8px, 0.8px) rotate(-3deg); }
+}
+
+/* 液面・棒グラフの伸縮 */
+@keyframes svg-part-grow-y {
+  0%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(1.22); }
+}
+
+/* 鍵の施錠ひねり */
+@keyframes svg-part-key-turn {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(22deg); }
+  70% { transform: rotate(-12deg); }
+}
+
+/* 万年筆の穂先：ペン先全体が一体で優雅に滑走してカリグラフィ筆記するモーション */
+@keyframes svg-part-fountain-nib-calligraphy {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  16% { transform: translate(-2.2px, 0.8px) rotate(-13deg); }
+  40% { transform: translate(-0.2px, 1.3px) rotate(-3deg); }
+  64% { transform: translate(2.2px, 0.6px) rotate(12deg); }
+  82% { transform: translate(0.9px, -0.4px) rotate(4deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* 万年筆の穂先：穂先の軌道に合わせて流麗なインク線が左から右へ描かれる */
+@keyframes svg-part-fountain-ink-stroke {
+  0%, 15% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.92;
+  }
+  64% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  82% {
+    stroke-dashoffset: 0;
+    opacity: 0.82;
+  }
+  96%, 100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* ゲームコントローラー：十字キーの軽快な入力傾き */
+@keyframes svg-part-game-dpad-tilt {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  22% { transform: translate(-0.4px, 0) rotate(-7deg); }
+  50% { transform: translate(0.4px, 0) rotate(7deg); }
+  76% { transform: translate(0, -0.35px) rotate(-3deg); }
+}
+
+/* 勇者の剣：RPGの斬撃モーション（構え→鋭い振り下ろし→残心） */
+@keyframes svg-part-game-sword-slash {
+  0%, 14% { transform: rotate(0deg) translate(0, 0); }
+  30% { transform: rotate(-18deg) translate(-0.8px, -0.4px); }
+  48% { transform: rotate(24deg) translate(0.6px, 0.8px); }
+  66% { transform: rotate(18deg) translate(0.3px, 0.5px); }
+  88%, 100% { transform: rotate(0deg) translate(0, 0); }
+}
+
+/* 勇者の剣：斬撃に合わせて閃く円弧スラッシュ光跡 */
+@keyframes svg-part-game-slash-arc {
+  0%, 30% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  36% {
+    opacity: 1;
+  }
+  54% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  72%, 100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+/* ナイトシールド：攻撃を受け止めて構えるガード反動 */
+@keyframes svg-part-game-shield-guard {
+  0%, 100% { transform: translateY(0) scale(1); }
+  22% { transform: translateY(-0.8px) scale(1.04); }
+  38% { transform: translateY(1px) scale(0.96); }
+  56% { transform: translateY(-0.3px) scale(1.02); }
+  74% { transform: translateY(0) scale(1); }
+}
+
+/* サイコロ：軽快に宙返りして着地するダイスロール */
+@keyframes svg-part-game-dice-roll {
+  0%, 12% { transform: translateY(0) rotate(0deg) scale(1); }
+  34% { transform: translateY(-1.8px) rotate(115deg) scale(0.9); }
+  60% { transform: translateY(-0.6px) rotate(255deg) scale(0.92); }
+  78% { transform: translateY(0.5px) rotate(366deg) scale(1.02, 0.96); }
+  90%, 100% { transform: translateY(0) rotate(360deg) scale(1); }
+}
+
+/* ゴールドコイン：横軸にくるりと回転しながら弾むコインスピン */
+@keyframes svg-part-game-coin-spin {
+  0%, 100% { transform: translateY(0) scaleX(1); }
+  25% { transform: translateY(-1.8px) scaleX(0.16); }
+  50% { transform: translateY(-2.2px) scaleX(1); }
+  75% { transform: translateY(-1px) scaleX(0.18); }
+}
+
+/* アーケードスティック：レバーを左右へリズミカルに倒す入力動作 */
+@keyframes svg-part-game-joystick-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  22% { transform: rotate(-18deg); }
+  48% { transform: rotate(18deg); }
+  72% { transform: rotate(-11deg); }
+}
+
+/* レトロゴースト：ふわふわと宙を漂うアーケード浮遊 */
+@keyframes svg-part-game-ghost-float {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(0.9px, -1.5px); }
+  50% { transform: translate(0, -0.4px); }
+  75% { transform: translate(-0.9px, -1.5px); }
+}
+
+/* スライム：ぷるんと潰れて軽やかに跳ねるゼリー弾み */
+@keyframes svg-part-game-slime-bounce {
+  0%, 100% { transform: translateY(0) scaleX(1) scaleY(1); }
+  16% { transform: translateY(0.5px) scaleX(1.12) scaleY(0.84); }
+  38% { transform: translateY(-2.4px) scaleX(0.9) scaleY(1.1); }
+  60% { transform: translateY(0.4px) scaleX(1.08) scaleY(0.9); }
+  78% { transform: translateY(-0.4px) scaleX(0.97) scaleY(1.03); }
+}
+
+/* 弓使い：矢をキリッと引き絞ってから前へ弾くドロー動作 */
+@keyframes svg-part-game-arrow-draw {
+  0%, 100% { transform: translate(0, 0); }
+  36% { transform: translate(-1.5px, 1.5px); }
+  56% { transform: translate(-1.7px, 1.7px); }
+  70% { transform: translate(0.9px, -0.9px); }
+  84% { transform: translate(0, 0); }
+}
+
+/* ドラゴン：首をもたげてブレスを放つ咆哮モーション */
+@keyframes svg-part-game-dragon-roar {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  24% { transform: translate(-0.7px, -0.5px) rotate(-6deg); }
+  46% { transform: translate(0.8px, 0.3px) rotate(4deg); }
+  70% { transform: translate(0.4px, 0.1px) rotate(2deg); }
+}
+
+/* スケルトン：カタカタと頭蓋骨が小刻みに震えるラトル動作 */
+@keyframes svg-part-game-skull-rattle {
+  0%, 55%, 100% { transform: rotate(0deg) translateY(0); }
+  63% { transform: rotate(-7deg) translateY(-0.5px); }
+  71% { transform: rotate(7deg) translateY(-0.3px); }
+  79% { transform: rotate(-5deg) translateY(-0.4px); }
+  87% { transform: rotate(4deg) translateY(0); }
+}
+
+/* ミミック：宝箱の蓋と牙がガブッと噛みつくチョンプ動作 */
+@keyframes svg-part-game-mimic-chomp {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  28% { transform: translateY(-1.8px) rotate(-6deg); }
+  44% { transform: translateY(0.9px) rotate(1.5deg); }
+  60% { transform: translateY(-1.2px) rotate(-4deg); }
+  74% { transform: translateY(0.7px) rotate(1deg); }
+}
+
+/* 勇者：左手の剣を高く掲げて力強く振り下ろすモーション */
+@keyframes svg-part-game-hero-sword-raise {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  26% { transform: rotate(-16deg) translateY(-0.9px); }
+  50% { transform: rotate(10deg) translateY(0.3px); }
+  72% { transform: rotate(-5deg) translateY(-0.2px); }
+}
+
+/* 盗賊：素早く前方へ踏み込んで元の構えへ戻るステルスダッシュ */
+@keyframes svg-part-game-rogue-dash {
+  0%, 100% { transform: translate(0, 0) skewX(0deg); }
+  24% { transform: translate(-1px, 0.3px) skewX(3deg); }
+  48% { transform: translate(1.8px, -0.5px) skewX(-6deg); }
+  72% { transform: translate(0.6px, -0.2px) skewX(-2deg); }
+}
+
+/* 爆弾：爆発直前のようにリズミカルに膨張するパルス */
+@keyframes svg-part-game-bomb-pulse {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.07); }
+  55% { transform: scale(0.97); }
+  75% { transform: scale(1.09); }
+}
+
+/* バトルアックス：重厚に振りかぶって一閃する斧の斬撃 */
+@keyframes svg-part-game-axe-cleave {
+  0%, 16% { transform: rotate(0deg); }
+  36% { transform: rotate(-20deg); }
+  54% { transform: rotate(22deg); }
+  74% { transform: rotate(12deg); }
+  92%, 100% { transform: rotate(0deg); }
+}
+
+/* はやてのブーツ：軽快に前へ蹴り出す疾走ステップ */
+@keyframes svg-part-game-boot-dash {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  30% { transform: translate(-1px, -0.8px) rotate(-10deg); }
+  58% { transform: translate(1.6px, -1.2px) rotate(6deg); }
+  82% { transform: translate(0.4px, 0) rotate(0deg); }
+}
+
+/* カチンコ撮影：上部のクラッパーアームが開いてカチンと閉じる */
+@keyframes svg-part-clapper-snap {
+  0%, 14% { transform: rotate(0deg); }
+  38% { transform: rotate(-22deg); }
+  54% { transform: rotate(-20deg); }
+  66% { transform: rotate(2deg); }
+  76%, 100% { transform: rotate(0deg); }
+}
+
+/* トリミングはさみ：上刃と下刃が支点を中心にチョキチョキ開閉 */
+@keyframes svg-part-scissor-snip-upper {
+  0%, 100% { transform: rotate(0deg); }
+  32% { transform: rotate(-14deg); }
+  56% { transform: rotate(5deg); }
+  76% { transform: rotate(-10deg); }
+}
+@keyframes svg-part-scissor-snip-lower {
+  0%, 100% { transform: rotate(0deg); }
+  32% { transform: rotate(14deg); }
+  56% { transform: rotate(-5deg); }
+  76% { transform: rotate(10deg); }
+}
+
+/* ゆらめく炎：下端基点で有機的に揺らぎ伸縮する炎 */
+@keyframes svg-part-flame-flicker {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  25% { transform: scale(0.95, 1.08) skewX(-4deg); }
+  52% { transform: scale(1.04, 0.96) skewX(4deg); }
+  78% { transform: scale(0.97, 1.05) skewX(-2deg); }
+}
+
+/* ワクチン注射器：斜め軸に沿ってピストンが押し込まれる動き */
+@keyframes svg-part-syringe-plunge {
+  0%, 18% { transform: translate(0, 0); }
+  56% { transform: translate(-2.4px, 2.4px); }
+  76% { transform: translate(-2.4px, 2.4px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ワクチン注射器：針先から薬液のしずくがぽとりと落ちる動き */
+@keyframes svg-part-syringe-drop {
+  0%, 42% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  58% { transform: translate(-0.4px, 0.5px) scale(1); opacity: 1; }
+  88% { transform: translate(-0.8px, 3.2px) scale(0.9); opacity: 0.85; }
+  100% { transform: translate(-0.8px, 4.2px) scale(0.6); opacity: 0; }
+}
+
+/* のんびりカタツムリ：ゆっくり前に滑るように進む動き */
+@keyframes svg-part-snail-glide {
+  0%, 100% { transform: translateX(0) scaleX(1); }
+  38% { transform: translateX(1.3px) scaleX(1.04); }
+  72% { transform: translateX(0.4px) scaleX(0.98); }
+}
+
+/* 目覚まし時計：ベルがジリリッと小刻みに鳴り響く振動 */
+@keyframes svg-part-alarm-clock-ring {
+  0%, 62%, 100% { transform: rotate(0deg) translateY(0); }
+  68% { transform: rotate(-8deg) translateY(-0.6px); }
+  74% { transform: rotate(8deg) translateY(-0.6px); }
+  80% { transform: rotate(-7deg) translateY(-0.4px); }
+  86% { transform: rotate(7deg) translateY(-0.4px); }
+  92% { transform: rotate(-4deg) translateY(0); }
+}
+
+/* 交差する双剣：左右の剣が鋭く打ち合い火花を散らす */
+@keyframes svg-part-sword-clash-left {
+  0%, 100% { transform: rotate(0deg); }
+  26% { transform: rotate(-13deg); }
+  48% { transform: rotate(4deg); }
+  66% { transform: rotate(-2deg); }
+}
+@keyframes svg-part-sword-clash-right {
+  0%, 100% { transform: rotate(0deg); }
+  26% { transform: rotate(13deg); }
+  48% { transform: rotate(-4deg); }
+  66% { transform: rotate(2deg); }
+}
+
+/* --- 基底および基点（transform-origin）クラス --- */
+.svg-anim-base {
+  display: block;
+  flex-shrink: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.svg-origin-self {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.svg-origin-viewbox {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+
+.svg-origin-top {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+
+.svg-origin-bottom {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.svg-origin-left {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+}
+
+.svg-origin-right {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+}
+
+.svg-origin-top-left {
+  transform-box: fill-box;
+  transform-origin: 0% 0%;
+}
+
+.svg-origin-bottom-left {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+}
+
+/* --- 全体ホバー起動クラス --- */
+.svg-anim-hover-bounce { animation: svg-hover-bounce 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-anim-hover-float { animation: svg-hover-float 950ms ease-in-out infinite; }
+.svg-anim-hover-wiggle { animation: svg-hover-wiggle 560ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-anim-hover-pulse { animation: svg-hover-pulse 760ms ease-in-out infinite; }
+.svg-anim-hover-spin { animation: svg-hover-spin 640ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-anim-hover-trace path,
+.svg-anim-hover-trace circle,
+.svg-anim-hover-trace rect,
+.svg-anim-hover-trace line,
+.svg-anim-hover-trace polyline,
+.svg-anim-hover-trace polygon,
+.svg-anim-hover-trace ellipse {
+  stroke-dasharray: 40;
+  animation: svg-hover-trace 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* --- 全体クリック起動クラス --- */
+.svg-anim-click-pop { animation: svg-click-pop 460ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-anim-click-spin-full { animation: svg-click-spin-full 580ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-anim-click-flip-180 { animation: svg-click-flip-180 560ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-anim-click-ring { animation: svg-click-ring 540ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-anim-click-launch { animation: svg-click-launch 540ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-anim-click-pulse-burst { animation: svg-click-pulse-burst 480ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-anim-click-draw path,
+.svg-anim-click-draw circle,
+.svg-anim-click-draw rect,
+.svg-anim-click-draw line,
+.svg-anim-click-draw polyline,
+.svg-anim-click-draw polygon,
+.svg-anim-click-draw ellipse {
+  stroke-dasharray: 64;
+  animation: svg-click-draw 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* --- パーツ単位アニメーション適用クラス --- */
+.svg-part-needle-seek { animation: svg-part-needle-seek 820ms cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.svg-part-spin-cw { animation: svg-part-spin-cw 1100ms linear infinite; }
+.svg-part-spin-cw-once { animation: svg-part-spin-cw 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-part-spin-ccw { animation: svg-part-spin-ccw 1100ms linear infinite; }
+.svg-part-shutter { animation: svg-part-shutter 640ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-part-lift-up { animation: svg-part-lift-up 620ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-part-lift-up-loop { animation: svg-part-lift-up 850ms ease-in-out infinite; }
+.svg-part-drop-down { animation: svg-part-drop-down 620ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-part-slide-right { animation: svg-part-slide-right 620ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-part-slide-left { animation: svg-part-slide-left 620ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-part-steam-rise { animation: svg-part-steam-rise 950ms ease-in-out infinite; }
+.svg-part-rain-fall { animation: svg-part-rain-fall 760ms linear infinite; }
+.svg-part-wave-sway { animation: svg-part-wave-sway 900ms ease-in-out infinite; }
+.svg-part-flap-left { animation: svg-part-flap-left 640ms ease-in-out infinite; }
+.svg-part-flap-right { animation: svg-part-flap-right 640ms ease-in-out infinite; }
+.svg-part-swing { animation: svg-part-swing 640ms cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.svg-part-swing-once { animation: svg-part-swing 560ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-part-see-saw { animation: svg-part-tilt-see-saw 900ms ease-in-out infinite; }
+.svg-part-heartbeat { animation: svg-part-heartbeat 760ms ease-in-out infinite; }
+.svg-part-blink { animation: svg-part-blink 780ms ease-in-out infinite; }
+.svg-part-cursor-blink { animation: svg-part-cursor-blink 620ms steps(2, start) infinite; }
+.svg-part-signal-ripple { animation: svg-part-signal-ripple 820ms ease-in-out infinite; }
+.svg-part-dot-hop { animation: svg-part-dot-hop 680ms ease-in-out infinite; }
+.svg-part-dart-shoot { animation: svg-part-dart-shoot 560ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-part-sparkle { animation: svg-part-sparkle 740ms ease-in-out infinite; }
+.svg-part-expand-out { animation: svg-part-expand-out 560ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.svg-part-stroke-draw {
+  stroke-dasharray: 48;
+  animation: svg-part-stroke-draw 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.svg-part-scribble { animation: svg-part-scribble 620ms ease-in-out infinite; }
+.svg-part-grow-y { animation: svg-part-grow-y 680ms ease-in-out infinite; }
+.svg-part-key-turn { animation: svg-part-key-turn 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* --- 交通・マップ向けスムーズ進行・交通流適用クラス --- */
+.svg-anim-hover-cruise-right { animation: svg-hover-cruise-right 1400ms linear infinite; }
+.svg-anim-hover-sail-cruise { animation: svg-hover-sail-cruise 1600ms ease-in-out infinite; }
+.svg-anim-hover-glide-ne { animation: svg-hover-glide-ne 1350ms linear infinite; }
+.svg-anim-hover-train-cruise { animation: svg-hover-train-cruise 1250ms cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.svg-anim-hover-map-pan { animation: svg-hover-map-pan 1500ms ease-in-out infinite; }
+
+.svg-anim-click-drive-through { animation: svg-click-drive-through 820ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.svg-anim-click-fly-through-ne { animation: svg-click-fly-through-ne 820ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.svg-anim-click-express-surge { animation: svg-click-express-surge 780ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.svg-anim-click-pin-guide-drop { animation: svg-click-pin-guide-drop 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.svg-part-traffic-flow {
+  stroke-dasharray: 12 6;
+  animation: svg-part-traffic-flow 900ms linear infinite;
+}
+.svg-part-rail-flow {
+  stroke-dasharray: 2.5 1.5;
+  animation: svg-part-rail-flow 520ms linear infinite;
+}
+.svg-part-wheel-roll {
+  stroke-dasharray: 4.8 2;
+  animation: svg-part-spin-cw 720ms linear infinite;
+}
+.svg-part-exhaust-stream {
+  animation: svg-part-exhaust-stream 680ms ease-out infinite;
+}
+.svg-part-beacon-pulse {
+  animation: svg-part-beacon-pulse 860ms ease-in-out infinite;
+}
+
+/* --- アニメーション中のみ出現するモーション効果線クラス --- */
+.svg-part-motion-arc-left {
+  animation: svg-part-motion-arc-left 640ms ease-out infinite;
+}
+.svg-part-motion-arc-right {
+  animation: svg-part-motion-arc-right 640ms ease-out infinite;
+}
+.svg-part-motion-splash-up {
+  animation: svg-part-motion-splash-up 760ms ease-out infinite;
+}
+.svg-part-motion-trail-left {
+  animation: svg-part-motion-trail-left 680ms linear infinite;
+}
+.svg-part-motion-ripple-out {
+  animation: svg-part-motion-ripple-out 900ms ease-out infinite;
+}
+
+/* --- ランプ発光・ハート鼓動線・肉球バリエーション・実在動物生体力学適用クラス --- */
+.svg-part-lamp-glow {
+  animation: svg-part-lamp-glow 1300ms ease-in-out infinite;
+}
+.svg-part-lamp-beam {
+  animation: svg-part-lamp-beam 1300ms ease-in-out infinite;
+}
+.svg-part-heart-ray {
+  animation: svg-part-heart-ray 760ms ease-out infinite;
+}
+.svg-part-paw-squish {
+  animation: svg-part-paw-squish 900ms ease-in-out infinite;
+}
+.svg-part-claw-peek {
+  animation: svg-part-claw-peek 900ms ease-in-out infinite;
+}
+.svg-anim-hover-paw-stamp {
+  animation: svg-hover-paw-stamp 950ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-paw-step-a {
+  animation: svg-part-paw-step-a 1200ms ease-in-out infinite;
+}
+.svg-part-paw-step-b {
+  animation: svg-part-paw-step-b 1200ms ease-in-out infinite;
+}
+
+.svg-anim-hover-horse-gallop {
+  animation: svg-hover-horse-gallop 720ms ease-in-out infinite;
+}
+.svg-part-gallop-front {
+  animation: svg-part-gallop-front 720ms ease-in-out infinite;
+}
+.svg-part-gallop-hind {
+  animation: svg-part-gallop-hind 720ms ease-in-out infinite;
+}
+.svg-part-dolphin-leap {
+  animation: svg-part-dolphin-leap 2800ms linear infinite;
+}
+.svg-part-eagle-wing-left {
+  animation: svg-part-eagle-wing-left 1150ms cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.svg-part-eagle-wing-right {
+  animation: svg-part-eagle-wing-right 1150ms cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.svg-part-eagle-body-lift {
+  animation: svg-part-eagle-body-lift 1150ms cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.svg-anim-hover-elephant-walk {
+  animation: svg-hover-elephant-walk 1600ms ease-in-out infinite;
+}
+.svg-part-elephant-trunk {
+  animation: svg-part-elephant-trunk 1600ms cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.svg-part-elephant-ear {
+  animation: svg-part-elephant-ear 1300ms ease-in-out infinite;
+}
+.svg-anim-hover-stag-bound {
+  animation: svg-hover-stag-bound 1350ms ease-in-out infinite;
+}
+.svg-part-stag-antler {
+  animation: svg-part-stag-antler 1350ms ease-in-out infinite;
+}
+.svg-part-koi-swim-through {
+  animation: svg-part-koi-swim-through 2800ms linear infinite;
+}
+.svg-part-koi-tail-wag {
+  animation: svg-part-koi-tail-wag 680ms ease-in-out infinite;
+}
+.svg-part-koi-undulate {
+  animation: svg-part-koi-undulate 900ms ease-in-out infinite;
+}
+.svg-part-koi-fin-left {
+  animation: svg-part-koi-fin-left 900ms ease-in-out infinite;
+}
+.svg-part-koi-fin-right {
+  animation: svg-part-koi-fin-right 900ms ease-in-out infinite;
+}
+.svg-anim-hover-penguin-waddle {
+  transform-origin: 50% 88%;
+  animation: svg-hover-penguin-waddle 960ms ease-in-out infinite;
+}
+.svg-part-penguin-flipper-l {
+  animation: svg-part-penguin-flipper-l 960ms ease-in-out infinite;
+}
+.svg-part-penguin-flipper-r {
+  animation: svg-part-penguin-flipper-r 960ms ease-in-out infinite;
+}
+.svg-part-sunrise-grow {
+  vector-effect: non-scaling-stroke;
+  animation: svg-part-sunrise-grow 2400ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-sunrise-ray {
+  animation: svg-part-sunrise-ray 2400ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-snow-spin {
+  animation: svg-part-spin-cw 6000ms linear infinite;
+}
+.svg-part-leaf-rustle {
+  animation: svg-part-leaf-rustle 2400ms ease-in-out infinite;
+}
+.svg-part-breeze-flow {
+  stroke-dasharray: 12 18;
+  animation: svg-part-breeze-flow 2200ms ease-in-out infinite;
+}
+.svg-part-horse-gallop-through {
+  animation: svg-part-horse-gallop-through 2400ms linear infinite;
+}
+.svg-part-ecg-afterglow {
+  animation: svg-part-ecg-afterglow 1500ms linear infinite;
+}
+.svg-part-ecg-sweep-beam {
+  stroke-dasharray: 34 100;
+  filter: drop-shadow(0 0 2px currentColor);
+  animation: svg-part-ecg-sweep-beam 1500ms linear infinite;
+}
+.svg-part-ecg-sweep-dot {
+  stroke-dasharray: 1.8 130;
+  filter: drop-shadow(0 0 3px currentColor);
+  animation: svg-part-ecg-sweep-dot 1500ms linear infinite;
+}
+.svg-part-grad-cap-toss {
+  animation: svg-part-grad-cap-toss 1500ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-grad-confetti {
+  animation: svg-part-grad-confetti 1500ms ease-out infinite;
+}
+.svg-part-book-page-flip {
+  animation: svg-part-book-page-flip 1750ms ease-in-out infinite;
+}
+.svg-part-book-line-read {
+  animation: svg-part-book-line-read 1750ms ease-in-out infinite;
+}
+.svg-part-atom-electron-orbit {
+  stroke-dasharray: 2.2 97.8;
+  filter: drop-shadow(0 0 1.8px currentColor);
+  animation: svg-part-atom-electron-orbit 1800ms linear infinite;
+}
+.svg-part-flask-bubble-rise {
+  animation: svg-part-flask-bubble-rise 1350ms ease-in-out infinite;
+}
+.svg-part-flask-liquid-boil {
+  animation: svg-part-flask-liquid-boil 1100ms ease-in-out infinite;
+}
+.svg-part-bulb-ignite {
+  animation: svg-part-bulb-ignite 1450ms ease-in-out infinite;
+}
+.svg-part-idea-ray-burst {
+  animation: svg-part-idea-ray-burst 1450ms ease-out infinite;
+}
+.svg-part-pencil-write-move {
+  animation: svg-part-pencil-write-move 1800ms ease-in-out infinite;
+}
+.svg-part-pencil-ink-trace {
+  stroke-dasharray: 100 100;
+  animation: svg-part-pencil-ink-trace 1800ms ease-in-out infinite;
+}
+.svg-part-award-star-gleam {
+  animation: svg-part-award-star-gleam 1600ms ease-in-out infinite;
+}
+.svg-part-ribbon-flutter-l {
+  animation: svg-part-ribbon-flutter-l 1400ms ease-in-out infinite;
+}
+.svg-part-ribbon-flutter-r {
+  animation: svg-part-ribbon-flutter-r 1400ms ease-in-out infinite;
+}
+.svg-part-calc-key-press {
+  animation: svg-part-calc-key-press 1200ms ease-in-out infinite;
+}
+.svg-part-calc-display-flash {
+  animation: svg-part-calc-display-flash 1200ms ease-in-out infinite;
+}
+.svg-part-focus-lock-in {
+  animation: svg-part-focus-lock-in 1400ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-scan-beam-y {
+  animation: svg-part-scan-beam-y 1600ms ease-in-out infinite;
+}
+.svg-part-fader-slide-a {
+  animation: svg-part-fader-slide-a 1650ms ease-in-out infinite;
+}
+.svg-part-fader-slide-b {
+  animation: svg-part-fader-slide-b 1650ms ease-in-out infinite;
+}
+.svg-part-toggle-thumb-slide {
+  animation: svg-part-toggle-thumb-slide 1700ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-gear-spin-slow {
+  animation: svg-part-gear-spin-slow 4200ms linear infinite;
+}
+.svg-part-upload-stream {
+  animation: svg-part-upload-stream 1250ms ease-in-out infinite;
+}
+.svg-part-circuit-pulse {
+  stroke-dasharray: 26 100;
+  filter: drop-shadow(0 0 1.8px currentColor);
+  animation: svg-part-circuit-pulse 1500ms linear infinite;
+}
+.svg-part-battery-charge-bar {
+  animation: svg-part-battery-charge-bar 1500ms ease-in-out infinite;
+}
+.svg-part-cart-item-drop {
+  animation: svg-part-cart-item-drop 1600ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-cart-bounce-load {
+  animation: svg-part-cart-bounce-load 1600ms ease-out infinite;
+}
+.svg-part-truck-drive-through {
+  animation: svg-part-truck-drive-through 2400ms linear infinite;
+}
+.svg-part-gift-lid-pop {
+  animation: svg-part-gift-lid-pop 1400ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-receipt-print-line {
+  stroke-dasharray: 100 100;
+  animation: svg-part-receipt-print-line 1700ms ease-out infinite;
+}
+.svg-part-coin-drop-slot {
+  animation: svg-part-coin-drop-slot 1500ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-card-scan-swipe {
+  animation: svg-part-card-scan-swipe 1550ms ease-in-out infinite;
+}
+.svg-part-speaker-thump {
+  animation: svg-part-speaker-thump 920ms ease-in-out infinite;
+}
+.svg-part-signal-wave-out {
+  animation: svg-part-signal-wave-out 1200ms ease-out infinite;
+}
+.svg-part-eq-bar-a {
+  animation: svg-part-eq-bar-a 900ms ease-in-out infinite;
+}
+.svg-part-eq-bar-b {
+  animation: svg-part-eq-bar-b 1050ms ease-in-out infinite;
+}
+.svg-part-eq-bar-c {
+  animation: svg-part-eq-bar-c 820ms ease-in-out infinite;
+}
+.svg-part-rec-led-blink {
+  animation: svg-part-rec-led-blink 1050ms ease-in-out infinite;
+}
+.svg-part-envelope-flap-open {
+  animation: svg-part-envelope-flap-open 1800ms ease-in-out infinite;
+}
+.svg-part-letter-peek-up {
+  animation: svg-part-letter-peek-up 1800ms ease-in-out infinite;
+}
+.svg-part-typing-dot-bounce {
+  animation: svg-part-typing-dot-bounce 1100ms ease-in-out infinite;
+}
+.svg-part-phone-ring-vib {
+  animation: svg-part-phone-ring-vib 1500ms ease-in-out infinite;
+}
+.svg-part-globe-meridian-spin {
+  animation: svg-part-globe-meridian-spin 2400ms linear infinite;
+}
+.svg-part-plane-send-through {
+  animation: svg-part-plane-send-through 2100ms linear infinite;
+}
+.svg-part-shackle-lock-snap {
+  animation: svg-part-shackle-lock-snap 1600ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-shackle-unlock-open {
+  animation: svg-part-shackle-unlock-open 1600ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-folder-doc-peek {
+  animation: svg-part-folder-doc-peek 1650ms ease-in-out infinite;
+}
+.svg-part-eye-look-around {
+  animation: svg-part-eye-look-around 2400ms ease-in-out infinite;
+}
+.svg-part-eye-blink-natural {
+  animation: svg-part-eye-blink-natural 2600ms ease-in-out infinite;
+}
+.svg-part-trash-lid-open {
+  animation: svg-part-trash-lid-open 1800ms ease-in-out infinite;
+}
+.svg-part-trash-paper-drop {
+  animation: svg-part-trash-paper-drop 1800ms ease-in-out infinite;
+}
+.svg-part-key-unlock-turn {
+  animation: svg-part-key-unlock-turn 1750ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-aperture-snap {
+  animation: svg-part-aperture-snap 1450ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-swatch-fan-mid {
+  animation: svg-part-swatch-fan-mid 1700ms ease-in-out infinite;
+}
+.svg-part-swatch-fan-back {
+  animation: svg-part-swatch-fan-back 1700ms ease-in-out infinite;
+}
+.svg-part-prism-ray-out {
+  stroke-dasharray: 100 100;
+  animation: svg-part-prism-ray-out 1600ms ease-out infinite;
+}
+.svg-part-brush-sweep {
+  animation: svg-part-brush-sweep 1700ms ease-in-out infinite;
+}
+.svg-part-scale-beam-tilt {
+  animation: svg-part-scale-beam-tilt 2100ms ease-in-out infinite;
+}
+.svg-part-scale-pan-left {
+  animation: svg-part-scale-pan-left 2100ms ease-in-out infinite;
+}
+.svg-part-scale-pan-right {
+  animation: svg-part-scale-pan-right 2100ms ease-in-out infinite;
+}
+.svg-part-gantt-grow-x {
+  animation: svg-part-gantt-grow-x 1850ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-arrow-strike-in {
+  animation: svg-part-arrow-strike-in 1700ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-bar-rise-loop {
+  animation: svg-part-bar-rise-loop 1750ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-hourglass-flip {
+  animation: svg-part-hourglass-flip 2600ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-sand-fall {
+  animation: svg-part-sand-fall 2600ms linear infinite;
+}
+.svg-part-sound-leak-left {
+  animation: svg-part-sound-leak-left 1100ms ease-out infinite;
+}
+.svg-part-sound-leak-right {
+  animation: svg-part-sound-leak-right 1100ms ease-out infinite;
+}
+.svg-part-note-cycle-1 {
+  animation: svg-part-note-cycle-1 3600ms ease-in-out infinite;
+}
+.svg-part-note-cycle-2 {
+  animation: svg-part-note-cycle-2 3600ms ease-in-out infinite;
+}
+.svg-part-note-cycle-3 {
+  animation: svg-part-note-cycle-3 3600ms ease-in-out infinite;
+}
+.svg-part-note-cycle-4 {
+  animation: svg-part-note-cycle-4 3600ms ease-in-out infinite;
+}
+.svg-part-envelope-body-settle {
+  animation: svg-part-envelope-body-settle 2800ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-envelope-flap-unseal {
+  animation: svg-part-envelope-flap-unseal 2800ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-envelope-letter-rise {
+  animation: svg-part-envelope-letter-rise 2800ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-chat-static-hide {
+  animation: svg-part-chat-static-hide 3600ms linear infinite;
+}
+.svg-part-chat-scroll-right-a {
+  animation: svg-part-chat-scroll-from-right 3600ms linear 0ms infinite;
+}
+.svg-part-chat-scroll-left-b {
+  animation: svg-part-chat-scroll-from-left 3600ms linear -900ms infinite;
+}
+.svg-part-chat-scroll-right-c {
+  animation: svg-part-chat-scroll-from-right 3600ms linear -1800ms infinite;
+}
+.svg-part-chat-scroll-left-d {
+  animation: svg-part-chat-scroll-from-left 3600ms linear -2700ms infinite;
+}
+.svg-part-bell-dome-swing {
+  animation: svg-part-bell-dome-swing 920ms ease-in-out infinite;
+}
+.svg-part-bell-clapper-swing {
+  animation: svg-part-bell-clapper-swing 920ms ease-in-out infinite;
+}
+.svg-part-check-base-hide {
+  animation: svg-part-check-base-hide 1900ms linear infinite;
+}
+.svg-part-green-check-draw {
+  stroke-dasharray: 100 100;
+  animation: svg-part-green-check-draw 1900ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-growth-line-draw {
+  stroke-dasharray: 100 100;
+  animation: svg-part-growth-line-draw 2100ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-growth-arrow-head {
+  stroke-dasharray: 100 100;
+  animation: svg-part-growth-arrow-head 2100ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-growth-area-reveal {
+  animation: svg-part-growth-area-reveal 2100ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-sns-like-pop {
+  animation: svg-part-sns-like-pop 1450ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-sns-like-ray {
+  animation: svg-part-sns-like-ray 1450ms ease-out infinite;
+}
+.svg-part-sns-thumb-pop {
+  animation: svg-part-sns-thumb-pop 1250ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-sns-repost-spin {
+  animation: svg-part-sns-repost-spin 1600ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-sns-follow-plus-pop {
+  animation: svg-part-sns-follow-plus-pop 1500ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-fountain-nib-calligraphy {
+  animation: svg-part-fountain-nib-calligraphy 2200ms cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.svg-part-fountain-ink-stroke {
+  stroke-dasharray: 100 100;
+  animation: svg-part-fountain-ink-stroke 2200ms cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.svg-part-game-dpad-tilt {
+  animation: svg-part-game-dpad-tilt 1400ms ease-in-out infinite;
+}
+.svg-part-game-sword-slash {
+  animation: svg-part-game-sword-slash 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-game-slash-arc {
+  stroke-dasharray: 100 100;
+  animation: svg-part-game-slash-arc 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-game-shield-guard {
+  animation: svg-part-game-shield-guard 1650ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-game-dice-roll {
+  animation: svg-part-game-dice-roll 1800ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-game-coin-spin {
+  animation: svg-part-game-coin-spin 1500ms ease-in-out infinite;
+}
+.svg-part-game-joystick-tilt {
+  animation: svg-part-game-joystick-tilt 1450ms ease-in-out infinite;
+}
+.svg-part-game-ghost-float {
+  animation: svg-part-game-ghost-float 1600ms ease-in-out infinite;
+}
+.svg-part-game-slime-bounce {
+  animation: svg-part-game-slime-bounce 1350ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-game-arrow-draw {
+  animation: svg-part-game-arrow-draw 1650ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-game-dragon-roar {
+  animation: svg-part-game-dragon-roar 1600ms ease-in-out infinite;
+}
+.svg-part-game-skull-rattle {
+  animation: svg-part-game-skull-rattle 1800ms ease-in-out infinite;
+}
+.svg-part-game-mimic-chomp {
+  animation: svg-part-game-mimic-chomp 1400ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-game-hero-sword-raise {
+  animation: svg-part-game-hero-sword-raise 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-game-rogue-dash {
+  animation: svg-part-game-rogue-dash 1450ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-game-bomb-pulse {
+  animation: svg-part-game-bomb-pulse 1100ms ease-in-out infinite;
+}
+.svg-part-game-axe-cleave {
+  animation: svg-part-game-axe-cleave 1600ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-game-boot-dash {
+  animation: svg-part-game-boot-dash 1350ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-clapper-snap {
+  animation: svg-part-clapper-snap 1750ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-scissor-snip-upper {
+  animation: svg-part-scissor-snip-upper 1500ms ease-in-out infinite;
+}
+.svg-part-scissor-snip-lower {
+  animation: svg-part-scissor-snip-lower 1500ms ease-in-out infinite;
+}
+.svg-part-flame-flicker {
+  animation: svg-part-flame-flicker 1350ms ease-in-out infinite;
+}
+.svg-part-syringe-plunge {
+  animation: svg-part-syringe-plunge 1900ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-syringe-drop {
+  animation: svg-part-syringe-drop 1900ms ease-in infinite;
+}
+.svg-part-snail-glide {
+  animation: svg-part-snail-glide 2400ms ease-in-out infinite;
+}
+.svg-part-alarm-clock-ring {
+  animation: svg-part-alarm-clock-ring 1850ms ease-in-out infinite;
+}
+.svg-part-sword-clash-left {
+  animation: svg-part-sword-clash-left 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-sword-clash-right {
+  animation: svg-part-sword-clash-right 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* --- 追加改善アイコン用キーフレーム（全画面展開・翻訳文字入替・監視カメラ首振り・握手・ロープウェイ） --- */
+@keyframes svg-part-viewport-rect-expand {
+  0%, 100% { transform: scale(1); }
+  45%, 65% { transform: scale(1.42); }
+}
+@keyframes svg-part-expand-arrow-ne {
+  0%, 100% { transform: translate(0, 0); }
+  45%, 65% { transform: translate(2px, -2px); }
+}
+@keyframes svg-part-expand-arrow-sw {
+  0%, 100% { transform: translate(0, 0); }
+  45%, 65% { transform: translate(-2px, 2px); }
+}
+@keyframes svg-part-translate-swap-a {
+  0%, 12% { transform: translate(0, 0); }
+  28% { transform: translate(4.8px, 1.2px); }
+  44%, 62% { transform: translate(7.6px, 6.2px); }
+  78% { transform: translate(2.8px, 5px); }
+  92%, 100% { transform: translate(0, 0); }
+}
+@keyframes svg-part-translate-swap-b {
+  0%, 12% { transform: translate(0, 0); }
+  28% { transform: translate(-4.8px, -1.2px); }
+  44%, 62% { transform: translate(-7.6px, -6.2px); }
+  78% { transform: translate(-2.8px, -5px); }
+  92%, 100% { transform: translate(0, 0); }
+}
+@keyframes svg-part-cctv-head-pan {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-11deg); }
+  70% { transform: rotate(9deg); }
+}
+@keyframes svg-part-cctv-led-pan-blink {
+  0%, 100% { transform: rotate(0deg); opacity: 1; }
+  25% { transform: rotate(-11deg); opacity: 0.28; }
+  48% { transform: rotate(-2deg); opacity: 1; }
+  70% { transform: rotate(9deg); opacity: 0.28; }
+  88% { transform: rotate(3deg); opacity: 1; }
+}
+@keyframes svg-part-handshake-pump {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  18% { transform: translateY(-1.8px) rotate(-2.5deg); }
+  38% { transform: translateY(1.6px) rotate(2deg); }
+  58% { transform: translateY(-1.4px) rotate(-1.8deg); }
+  78% { transform: translateY(1.1px) rotate(1.4deg); }
+}
+@keyframes svg-part-gondola-cable-ride {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(2.4px, -0.38px) rotate(-4deg); }
+  50% { transform: translate(0, 0) rotate(0deg); }
+  75% { transform: translate(-2.4px, 0.38px) rotate(4deg); }
+}
+
+.svg-part-viewport-rect-expand {
+  animation: svg-part-viewport-rect-expand 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-expand-arrow-ne {
+  animation: svg-part-expand-arrow-ne 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-expand-arrow-sw {
+  animation: svg-part-expand-arrow-sw 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-translate-swap-a {
+  animation: svg-part-translate-swap-a 2400ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.svg-part-translate-swap-b {
+  animation: svg-part-translate-swap-b 2400ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.svg-part-cctv-head-pan {
+  transform-box: view-box;
+  transform-origin: 7.4px 12.4px;
+  animation: svg-part-cctv-head-pan 2200ms ease-in-out infinite;
+}
+.svg-part-cctv-led-pan-blink {
+  transform-box: view-box;
+  transform-origin: 7.4px 12.4px;
+  animation: svg-part-cctv-led-pan-blink 2200ms ease-in-out infinite;
+}
+.svg-part-handshake-pump {
+  animation: svg-part-handshake-pump 1450ms ease-in-out infinite;
+}
+.svg-part-gondola-cable-ride {
+  transform-box: view-box;
+  transform-origin: 12px 5px;
+  animation: svg-part-gondola-cable-ride 2400ms ease-in-out infinite;
+}
+
+/* --- 第2弾アニメーション精緻化キーフレーム（縮小窓・ケーブル通電・リピート循環・鍵回転・ローラー・巣箱小鳥・マイナス点滅） --- */
+@keyframes svg-part-viewport-rect-shrink {
+  0%, 100% { transform: scale(1); }
+  45%, 65% { transform: scale(0.64); }
+}
+@keyframes svg-part-minimize-arrow-sw {
+  0%, 100% { transform: translate(0, 0); }
+  45%, 65% { transform: translate(-2px, 2px); }
+}
+@keyframes svg-part-minimize-arrow-ne {
+  0%, 100% { transform: translate(0, 0); }
+  45%, 65% { transform: translate(2px, -2px); }
+}
+@keyframes svg-part-cable-electric-flow {
+  0% { stroke-dashoffset: 18; opacity: 0.2; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { stroke-dashoffset: -100; opacity: 0.2; }
+}
+@keyframes svg-part-repeat-loop-cycle {
+  0%, 14% { transform: rotate(0deg); }
+  48%, 64% { transform: rotate(180deg); }
+  98%, 100% { transform: rotate(360deg); }
+}
+@keyframes svg-part-key-doc-turn {
+  0%, 16%, 100% { transform: rotate(0deg); }
+  42% { transform: rotate(-20deg); }
+  68% { transform: rotate(15deg); }
+  84% { transform: rotate(-4deg); }
+}
+@keyframes svg-part-paint-roller-stroke {
+  0%, 100% { transform: translateY(0); }
+  36% { transform: translateY(-2.4px); }
+  72% { transform: translateY(1.8px); }
+}
+@keyframes svg-part-bird-enter-house {
+  0% { transform: translate(9.2px, -3.6px) scale(0.96) rotate(-8deg); opacity: 0; }
+  14% { transform: translate(6.4px, -2.1px) scale(0.94) rotate(-3deg); opacity: 1; }
+  36% { transform: translate(2.6px, -0.4px) scale(0.88) rotate(5deg); opacity: 1; }
+  52% { transform: translate(0.6px, 0.1px) scale(0.82) rotate(0deg); opacity: 1; }
+  72% { transform: translate(0px, 0.2px) scale(0.24) rotate(-4deg); opacity: 0; }
+  100% { transform: translate(9.2px, -3.6px) scale(0.96) rotate(-8deg); opacity: 0; }
+}
+@keyframes svg-part-birdhouse-welcome {
+  0%, 54%, 86%, 100% { transform: translateY(0) scale(1); }
+  66% { transform: translateY(0.8px) scale(1.03, 0.97); }
+  76% { transform: translateY(-0.5px) scale(0.99, 1.02); }
+}
+@keyframes svg-part-minus-blink {
+  0%, 34%, 100% { opacity: 1; }
+  50%, 74% { opacity: 0.08; }
+}
+
+.svg-part-viewport-rect-shrink {
+  animation: svg-part-viewport-rect-shrink 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-minimize-arrow-sw {
+  animation: svg-part-minimize-arrow-sw 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-minimize-arrow-ne {
+  animation: svg-part-minimize-arrow-ne 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-cable-electric-flow {
+  stroke-dasharray: 18 100;
+  filter: drop-shadow(0 0 1.8px currentColor);
+  animation: svg-part-cable-electric-flow 1350ms linear infinite;
+}
+.svg-part-repeat-loop-cycle {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: svg-part-repeat-loop-cycle 2200ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.svg-part-key-doc-turn {
+  transform-box: view-box;
+  transform-origin: 5.6px 16.8px;
+  animation: svg-part-key-doc-turn 1750ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-paint-roller-stroke {
+  animation: svg-part-paint-roller-stroke 1500ms ease-in-out infinite;
+}
+.svg-part-bird-enter-house {
+  transform-box: view-box;
+  transform-origin: 12px 10.4px;
+  animation: svg-part-bird-enter-house 2400ms cubic-bezier(0.32, 0.04, 0.2, 1) infinite;
+}
+.svg-part-birdhouse-welcome {
+  transform-box: view-box;
+  transform-origin: 12px 18px;
+  animation: svg-part-birdhouse-welcome 2400ms ease-in-out infinite;
+}
+.svg-part-minus-blink {
+  animation: svg-part-minus-blink 950ms ease-in-out infinite;
+}
+
+/* --- 第3弾アニメーション精緻化キーフレーム（電話帳・ドロワー・シュレッダー・法廷木槌・散布図・歯キラン・地球儀回転・クラゲ） --- */
+@keyframes svg-part-index-tab-pulse {
+  0%, 100% { opacity: 0.14; }
+  20%, 38% { opacity: 0.85; }
+  58% { opacity: 0.14; }
+}
+@keyframes svg-part-drawer-sheet-expand {
+  0%, 14%, 100% { transform: scaleY(1); }
+  48%, 68% { transform: scaleY(1.85); }
+}
+@keyframes svg-part-drawer-pull-up {
+  0%, 14%, 100% { transform: translateY(0); }
+  48%, 68% { transform: translateY(-4.59px); }
+}
+@keyframes svg-part-shred-strip-flow {
+  0% { transform: translateY(-4.6px); opacity: 0; }
+  18% { transform: translateY(-1.8px); opacity: 1; }
+  76% { transform: translateY(2.8px); opacity: 1; }
+  100% { transform: translateY(5.6px); opacity: 0; }
+}
+@keyframes svg-part-gavel-strike {
+  0%, 66%, 100% { transform: rotate(0deg); }
+  14% { transform: rotate(19deg); }
+  24% { transform: rotate(-20deg); }
+  36% { transform: rotate(11deg); }
+  46% { transform: rotate(-20deg); }
+  56% { transform: rotate(4deg); }
+}
+@keyframes svg-part-gavel-impact-ray {
+  0%, 21%, 33%, 43%, 55%, 100% { opacity: 0; transform: scale(0.5); }
+  25%, 47% { opacity: 1; transform: scale(1.12); }
+}
+@keyframes svg-part-scatter-dot-1 {
+  0%, 6% { opacity: 0; transform: scale(0); }
+  13% { opacity: 1; transform: scale(1.28); }
+  18%, 86% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(0); }
+}
+@keyframes svg-part-scatter-dot-2 {
+  0%, 20% { opacity: 0; transform: scale(0); }
+  27% { opacity: 1; transform: scale(1.28); }
+  32%, 86% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(0); }
+}
+@keyframes svg-part-scatter-dot-3 {
+  0%, 34% { opacity: 0; transform: scale(0); }
+  41% { opacity: 1; transform: scale(1.28); }
+  46%, 86% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(0); }
+}
+@keyframes svg-part-scatter-dot-4 {
+  0%, 48% { opacity: 0; transform: scale(0); }
+  55% { opacity: 1; transform: scale(1.28); }
+  60%, 86% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(0); }
+}
+@keyframes svg-part-scatter-dot-5 {
+  0%, 62% { opacity: 0; transform: scale(0); }
+  69% { opacity: 1; transform: scale(1.28); }
+  74%, 86% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(0); }
+}
+@keyframes svg-part-tooth-gleam-star {
+  0%, 12%, 62%, 100% { opacity: 0; transform: scale(0.15) rotate(-35deg); }
+  28% { opacity: 1; transform: scale(1.28) rotate(12deg); }
+  42% { opacity: 0.95; transform: scale(0.95) rotate(35deg); }
+  54% { opacity: 0; transform: scale(0.2) rotate(55deg); }
+}
+@keyframes svg-part-tooth-enamel-sheen {
+  0%, 10%, 65%, 100% { opacity: 0.25; }
+  32% { opacity: 1; }
+}
+@keyframes svg-part-globe-spin-meridian {
+  0% { transform: scaleX(-1); opacity: 0.22; }
+  12% { opacity: 0.95; }
+  50% { transform: scaleX(0); opacity: 1; }
+  88% { opacity: 0.95; }
+  100% { transform: scaleX(1); opacity: 0.22; }
+}
+@keyframes svg-part-jellyfish-bell-pulse {
+  0%, 100% { transform: scale(1, 1); }
+  40% { transform: scale(1.07, 0.92); }
+  72% { transform: scale(0.95, 1.06); }
+}
+
+.svg-part-index-tab-pulse {
+  animation: svg-part-index-tab-pulse 1800ms ease-in-out infinite;
+}
+.svg-part-drawer-sheet-expand {
+  transform-box: view-box;
+  transform-origin: 12px 19.8px;
+  animation: svg-part-drawer-sheet-expand 1850ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-drawer-pull-up {
+  animation: svg-part-drawer-pull-up 1850ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-shred-strip-flow {
+  animation: svg-part-shred-strip-flow 1250ms linear infinite;
+}
+.svg-part-gavel-strike {
+  transform-box: view-box;
+  transform-origin: 18.8px 19.2px;
+  animation: svg-part-gavel-strike 1950ms cubic-bezier(0.32, 0.04, 0.2, 1) infinite;
+}
+.svg-part-gavel-impact-ray {
+  transform-box: view-box;
+  transform-origin: 7.4px 19.2px;
+  animation: svg-part-gavel-impact-ray 1950ms ease-out infinite;
+}
+.svg-part-scatter-dot-1 {
+  animation: svg-part-scatter-dot-1 2400ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-scatter-dot-2 {
+  animation: svg-part-scatter-dot-2 2400ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-scatter-dot-3 {
+  animation: svg-part-scatter-dot-3 2400ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-scatter-dot-4 {
+  animation: svg-part-scatter-dot-4 2400ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-scatter-dot-5 {
+  animation: svg-part-scatter-dot-5 2400ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-tooth-gleam-star {
+  animation: svg-part-tooth-gleam-star 1750ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-tooth-enamel-sheen {
+  animation: svg-part-tooth-enamel-sheen 1750ms ease-in-out infinite;
+}
+.svg-part-globe-spin-meridian-1 {
+  transform-box: view-box;
+  transform-origin: 12.4px 9.6px;
+  animation: svg-part-globe-spin-meridian 2400ms linear infinite;
+}
+.svg-part-globe-spin-meridian-2 {
+  transform-box: view-box;
+  transform-origin: 12.4px 9.6px;
+  animation: svg-part-globe-spin-meridian 2400ms linear -800ms infinite;
+}
+.svg-part-globe-spin-meridian-3 {
+  transform-box: view-box;
+  transform-origin: 12.4px 9.6px;
+  animation: svg-part-globe-spin-meridian 2400ms linear -1600ms infinite;
+}
+.svg-part-jellyfish-bell-pulse {
+  animation: svg-part-jellyfish-bell-pulse 1700ms ease-in-out infinite;
+}
+
+/* --- 第4弾QA精緻化キーフレーム（中塗り点滅・縦フェーダー伸縮・カルーセル・整列・90度回転・精確基点歯車・メトロノーム・旗固定揺れ） --- */
+@keyframes svg-part-inner-fill-blink {
+  0%, 100% { opacity: 0.14; }
+  45%, 55% { opacity: 0.56; }
+}
+@keyframes svg-part-fader-knob-up {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.4px); }
+}
+@keyframes svg-part-fader-knob-down {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2.4px); }
+}
+@keyframes svg-part-fader-stem-shrink-mid {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.635); }
+}
+@keyframes svg-part-fader-stem-grow-mid {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.365); }
+}
+@keyframes svg-part-fader-stem-grow-short {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.51); }
+}
+@keyframes svg-part-fader-stem-shrink-long {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.716); }
+}
+@keyframes svg-part-carousel-slide-x {
+  0%, 100% { transform: translateX(0); }
+  28% { transform: translateX(2.4px); }
+  72% { transform: translateX(-2.4px); }
+}
+@keyframes svg-part-carousel-slide-y {
+  0%, 100% { transform: translateY(0); }
+  28% { transform: translateY(-2.4px); }
+  72% { transform: translateY(2.4px); }
+}
+@keyframes svg-part-align-snap-right {
+  0%, 16% { transform: translateX(-2.2px); }
+  46%, 76% { transform: translateX(0); }
+  100% { transform: translateX(-2.2px); }
+}
+@keyframes svg-part-align-snap-left {
+  0%, 16% { transform: translateX(2.2px); }
+  46%, 76% { transform: translateX(0); }
+  100% { transform: translateX(2.2px); }
+}
+@keyframes svg-part-align-snap-up {
+  0%, 16% { transform: translateY(2.4px); }
+  46%, 76% { transform: translateY(0); }
+  100% { transform: translateY(2.4px); }
+}
+@keyframes svg-part-align-snap-down {
+  0%, 16% { transform: translateY(-2.4px); }
+  46%, 76% { transform: translateY(0); }
+  100% { transform: translateY(-2.4px); }
+}
+@keyframes svg-part-rotate-step-90 {
+  0%, 14% { transform: rotate(0deg); }
+  24%, 39% { transform: rotate(90deg); }
+  49%, 64% { transform: rotate(180deg); }
+  74%, 89% { transform: rotate(270deg); }
+  99%, 100% { transform: rotate(360deg); }
+}
+@keyframes svg-part-resize-diag-pulse {
+  0%, 100% { transform: scale(1); }
+  42% { transform: scale(1.16); }
+  74% { transform: scale(0.88); }
+}
+@keyframes svg-part-metronome-tick {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-52deg); }
+}
+@keyframes svg-part-rocking-chair-slow {
+  0%, 100% { transform: rotate(0deg); }
+  28% { transform: rotate(-7deg); }
+  72% { transform: rotate(7deg); }
+}
+@keyframes svg-part-flag-wave-left {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  30% { transform: skewY(-5deg) scaleX(0.95); }
+  70% { transform: skewY(4deg) scaleX(1.02); }
+}
+@keyframes svg-part-golf-flag-sway {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-5deg); }
+  70% { transform: rotate(4deg); }
+}
+
+.svg-part-inner-fill-blink {
+  animation: svg-part-inner-fill-blink 1450ms ease-in-out infinite;
+}
+.svg-part-fader-knob-up {
+  animation: svg-part-fader-knob-up 1650ms ease-in-out infinite;
+}
+.svg-part-fader-knob-down {
+  animation: svg-part-fader-knob-down 1650ms ease-in-out infinite;
+}
+.svg-part-fader-stem-shrink-mid {
+  animation: svg-part-fader-stem-shrink-mid 1650ms ease-in-out infinite;
+}
+.svg-part-fader-stem-grow-mid {
+  animation: svg-part-fader-stem-grow-mid 1650ms ease-in-out infinite;
+}
+.svg-part-fader-stem-grow-short {
+  animation: svg-part-fader-stem-grow-short 1650ms ease-in-out infinite;
+}
+.svg-part-fader-stem-shrink-long {
+  animation: svg-part-fader-stem-shrink-long 1650ms ease-in-out infinite;
+}
+.svg-part-carousel-slide-x {
+  animation: svg-part-carousel-slide-x 1800ms cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.svg-part-carousel-slide-y {
+  animation: svg-part-carousel-slide-y 1800ms cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.svg-part-align-snap-right {
+  animation: svg-part-align-snap-right 1750ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-align-snap-left {
+  animation: svg-part-align-snap-left 1750ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-align-snap-up {
+  animation: svg-part-align-snap-up 1750ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-align-snap-down {
+  animation: svg-part-align-snap-down 1750ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-rotate-step-90 {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: svg-part-rotate-step-90 2800ms cubic-bezier(0.34, 1.15, 0.64, 1) infinite;
+}
+.svg-part-resize-diag-pulse {
+  transform-box: view-box;
+  transform-origin: 14.82px 9.18px;
+  animation: svg-part-resize-diag-pulse 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-cloud-gear-spin {
+  transform-box: view-box;
+  transform-origin: 11.8px 16.4px;
+  animation: svg-part-spin-cw 4200ms linear infinite;
+}
+.svg-part-corner-gear-bl {
+  transform-box: view-box;
+  transform-origin: 7.3px 17.64px;
+  animation: svg-part-spin-cw 4200ms linear infinite;
+}
+.svg-part-corner-gear-br {
+  transform-box: view-box;
+  transform-origin: 17.64px 17.64px;
+  animation: svg-part-spin-cw 4200ms linear infinite;
+}
+.svg-part-corner-sync-br {
+  transform-box: view-box;
+  transform-origin: 16.7px 16.2px;
+  animation: svg-part-spin-cw 2800ms linear infinite;
+}
+.svg-part-metronome-tick {
+  transform-box: view-box;
+  transform-origin: 11.06px 17.64px;
+  animation: svg-part-metronome-tick 1200ms ease-in-out infinite;
+}
+.svg-part-rocking-chair-slow {
+  animation: svg-part-rocking-chair-slow 3200ms ease-in-out infinite;
+}
+.svg-part-flag-wave-left {
+  animation: svg-part-flag-wave-left 1650ms ease-in-out infinite;
+}
+.svg-part-golf-flag-sway {
+  transform-box: view-box;
+  transform-origin: 12px 17.64px;
+  animation: svg-part-golf-flag-sway 1850ms ease-in-out infinite;
+}
+
+/* --- 第5弾QA精緻化キーフレーム（カルーセル連続出現ストリーム・四隅全画面伸縮） --- */
+@keyframes svg-part-carousel-stream-x {
+  0% { transform: translateX(15.5px) scale(0.92); opacity: 0; }
+  14% { transform: translateX(11px) scale(0.98); opacity: 1; }
+  50% { transform: translateX(0px) scale(1); opacity: 1; }
+  86% { transform: translateX(-11px) scale(0.98); opacity: 1; }
+  100% { transform: translateX(-15.5px) scale(0.92); opacity: 0; }
+}
+@keyframes svg-part-carousel-stream-y {
+  0% { transform: translateY(15.5px) scale(0.92); opacity: 0; }
+  14% { transform: translateY(11px) scale(0.98); opacity: 1; }
+  50% { transform: translateY(0px) scale(1); opacity: 1; }
+  86% { transform: translateY(-11px) scale(0.98); opacity: 1; }
+  100% { transform: translateY(-15.5px) scale(0.92); opacity: 0; }
+}
+@keyframes svg-part-corner-expand-tl {
+  0%, 100% { transform: translate(0, 0); }
+  45%, 60% { transform: translate(-1.4px, -1.4px); }
+}
+@keyframes svg-part-corner-expand-tr {
+  0%, 100% { transform: translate(0, 0); }
+  45%, 60% { transform: translate(1.4px, -1.4px); }
+}
+@keyframes svg-part-corner-expand-bl {
+  0%, 100% { transform: translate(0, 0); }
+  45%, 60% { transform: translate(-1.4px, 1.4px); }
+}
+@keyframes svg-part-corner-expand-br {
+  0%, 100% { transform: translate(0, 0); }
+  45%, 60% { transform: translate(1.4px, 1.4px); }
+}
+@keyframes svg-part-corner-contract-tl {
+  0%, 100% { transform: translate(0, 0); }
+  45%, 60% { transform: translate(1.3px, 1.3px); }
+}
+@keyframes svg-part-corner-contract-tr {
+  0%, 100% { transform: translate(0, 0); }
+  45%, 60% { transform: translate(-1.3px, 1.3px); }
+}
+@keyframes svg-part-corner-contract-bl {
+  0%, 100% { transform: translate(0, 0); }
+  45%, 60% { transform: translate(1.3px, -1.3px); }
+}
+@keyframes svg-part-corner-contract-br {
+  0%, 100% { transform: translate(0, 0); }
+  45%, 60% { transform: translate(-1.3px, -1.3px); }
+}
+
+.svg-part-carousel-stream-x-1 {
+  animation: svg-part-carousel-stream-x 2700ms linear 0ms infinite;
+}
+.svg-part-carousel-stream-x-2 {
+  animation: svg-part-carousel-stream-x 2700ms linear -900ms infinite;
+}
+.svg-part-carousel-stream-x-3 {
+  animation: svg-part-carousel-stream-x 2700ms linear -1800ms infinite;
+}
+.svg-part-carousel-stream-y-1 {
+  animation: svg-part-carousel-stream-y 2700ms linear 0ms infinite;
+}
+.svg-part-carousel-stream-y-2 {
+  animation: svg-part-carousel-stream-y 2700ms linear -900ms infinite;
+}
+.svg-part-carousel-stream-y-3 {
+  animation: svg-part-carousel-stream-y 2700ms linear -1800ms infinite;
+}
+.svg-part-corner-expand-tl {
+  animation: svg-part-corner-expand-tl 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-corner-expand-tr {
+  animation: svg-part-corner-expand-tr 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-corner-expand-bl {
+  animation: svg-part-corner-expand-bl 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-corner-expand-br {
+  animation: svg-part-corner-expand-br 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-corner-contract-tl {
+  animation: svg-part-corner-contract-tl 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-corner-contract-tr {
+  animation: svg-part-corner-contract-tr 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-corner-contract-bl {
+  animation: svg-part-corner-contract-bl 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.svg-part-corner-contract-br {
+  animation: svg-part-corner-contract-br 1550ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* --- スタッガー遅延クラス（animation ショートハンドより後に配置して遅延を有効化） --- */
+.svg-delay-0 { /* 既定遅延は各アニメーションクラスの指定を尊重 */ }
+.svg-delay-1 { animation-delay: 90ms; }
+.svg-delay-2 { animation-delay: 180ms; }
+.svg-delay-3 { animation-delay: 270ms; }
+
+/* --- 一覧表示中の常時アニメーションモード（単発モーションも穏やかな周期で連続ループ） --- */
+.svg-anim-ambient,
+.svg-anim-ambient * {
+  animation-iteration-count: infinite;
+}
+
+.svg-anim-ambient.svg-anim-hover-bounce,
+.svg-anim-ambient.svg-anim-hover-wiggle,
+.svg-anim-ambient.svg-anim-hover-spin,
+.svg-anim-ambient.svg-anim-hover-trace *,
+.svg-anim-ambient .svg-part-shutter,
+.svg-anim-ambient .svg-part-lift-up,
+.svg-anim-ambient .svg-part-drop-down,
+.svg-anim-ambient .svg-part-slide-right,
+.svg-anim-ambient .svg-part-slide-left,
+.svg-anim-ambient .svg-part-dart-shoot,
+.svg-anim-ambient .svg-part-expand-out,
+.svg-anim-ambient .svg-part-stroke-draw,
+.svg-anim-ambient .svg-part-key-turn {
+  animation-duration: 1500ms;
+}

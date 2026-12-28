@@ -1,0 +1,6 @@
+{
+  "name": "SVG図鑑 — Vector Specimen Atlas",
+  "description": "カテゴリー別に多彩なSVGアイコンを一覧・検索し、カスタマイズやコードコピー・SVG/PNGダウンロード、さらにSVGの特徴解説を確認できるSVG図鑑アプリ。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
