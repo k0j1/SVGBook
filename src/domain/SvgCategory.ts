@@ -24,7 +24,7 @@ export type SvgCategoryId =
 export type NavGroupId = 'all' | 'favorites';
 
 /** アプリ全体の表示ページ識別子 */
-export type AppViewMode = 'catalog' | 'benefits';
+export type AppViewMode = 'catalog' | 'benefits' | 'terms' | 'privacy' | 'contact';
 
 export interface SvgCategoryInit {
   readonly id: SvgCategoryId;

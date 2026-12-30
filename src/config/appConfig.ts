@@ -8,7 +8,16 @@ export const APP_CONFIG = {
   /** 英語サブタイトル */
   appSubtitle: 'Vector Specimen Atlas',
   /** タイトル画面に表示するセマンティックバージョン（修正ごとに3桁目を更新） */
-  version: 'v1.0.45',
+  version: 'v1.0.46',
+  /** サイト運営者・コピーライト・お問い合わせ窓口情報 */
+  site: {
+    copyright: '© 2026 k0j1（takahara-booK.com）',
+    operatorName: 'k0j1（takahara-booK.com）',
+    contactEmail: 'k0j123t@gmail.com',
+    contactFormEndpoint: 'https://formsubmit.co/ajax/k0j123t@gmail.com',
+    creditSample: 'SVGアイコン提供: SVG図鑑（takahara-booK.com）',
+    lastUpdatedJa: '2026年12月29日',
+  },
   /** ローカルストレージのキー名 */
   storageKeys: {
     favorites: 'svg_zukan_favorites_v1',

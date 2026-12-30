@@ -616,6 +616,105 @@ export const GLOBAL_THEME = {
       'w-full inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-lg bg-[#2563EB] dark:bg-[#3B82F6] hover:bg-[#1D4ED8] dark:hover:bg-[#2563EB] text-[#FFFFFF] font-sans text-xs font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF] dark:focus-visible:ring-[#60A5FA] dark:focus-visible:ring-offset-[#0B0F17] cursor-pointer',
   },
 
+  /** サイト共通フッター用トークン */
+  footer: {
+    wrapper: 'border-t border-[#E2E6EC] dark:border-[#242E42] bg-[#FFFFFF] dark:bg-[#131926] mt-8',
+    inner: 'max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-4',
+    topRow: 'flex flex-col md:flex-row md:items-center md:justify-between gap-4',
+    brandBlock: 'flex flex-col gap-1',
+    nav: 'flex flex-wrap items-center gap-x-5 gap-y-2',
+    navLink:
+      'inline-flex items-center gap-1.5 py-1 font-sans text-xs font-medium text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] rounded-md transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF] dark:focus-visible:ring-[#60A5FA] dark:focus-visible:ring-offset-[#0B0F17] cursor-pointer',
+    navLinkActive:
+      'inline-flex items-center gap-1.5 py-1 font-sans text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] underline underline-offset-4 rounded-md transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF] dark:focus-visible:ring-[#60A5FA] dark:focus-visible:ring-offset-[#0B0F17] cursor-pointer',
+    bottomRow:
+      'pt-4 border-t border-[#E2E6EC] dark:border-[#242E42] flex flex-col sm:flex-row items-center justify-between gap-2',
+  },
+
+  /** 利用規約・プライバシーポリシー・お問い合わせページ共通レイアウトトークン */
+  legalPage: {
+    container: 'max-w-[920px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6 min-w-0 w-full',
+    backRow: 'flex items-center justify-between gap-3 flex-wrap',
+    backButton:
+      'inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-lg bg-[#FFFFFF] dark:bg-[#131926] hover:bg-[#F3F6FA] dark:hover:bg-[#1B2436] border border-[#E2E6EC] dark:border-[#242E42] text-[#0F172A] dark:text-[#F1F5F9] font-sans text-xs font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF] dark:focus-visible:ring-[#60A5FA] dark:focus-visible:ring-offset-[#0B0F17] cursor-pointer',
+    heroCard:
+      'bg-[#FFFFFF] dark:bg-[#131926] border border-[#E2E6EC] dark:border-[#242E42] rounded-xl p-6 sm:p-7 flex flex-col gap-3',
+    heroHeader: 'flex items-start gap-3.5',
+    heroIconBox:
+      'inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-xl bg-[#EFF6FF] dark:bg-[#1E3A8A]/30 border border-[#BFDBFE] dark:border-[#1E40AF] text-[#2563EB] dark:text-[#60A5FA]',
+    heroTitleStack: 'flex flex-col gap-1 min-w-0',
+    summaryGrid: 'grid grid-cols-1 sm:grid-cols-2 gap-3.5',
+    summaryCardAllowed:
+      'bg-[#FFFFFF] dark:bg-[#131926] border border-[#BBF7D0] dark:border-[#166534] rounded-xl p-4 flex items-start gap-3',
+    summaryCardInfo:
+      'bg-[#FFFFFF] dark:bg-[#131926] border border-[#BFDBFE] dark:border-[#1E40AF] rounded-xl p-4 flex items-start gap-3',
+    summaryCardProhibited:
+      'bg-[#FFFFFF] dark:bg-[#131926] border border-[#FECACA] dark:border-[#991B1B] rounded-xl p-4 flex items-start gap-3',
+    summaryIconAllowed:
+      'inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-lg bg-[#F0FDF4] dark:bg-[#052E16] text-[#15803D] dark:text-[#4ADE80]',
+    summaryIconInfo:
+      'inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-lg bg-[#EFF6FF] dark:bg-[#1E3A8A]/30 text-[#2563EB] dark:text-[#60A5FA]',
+    summaryIconProhibited:
+      'inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-lg bg-[#FEF2F2] dark:bg-[#450A0A] text-[#B91C1C] dark:text-[#F87171]',
+    documentCard:
+      'bg-[#FFFFFF] dark:bg-[#131926] border border-[#E2E6EC] dark:border-[#242E42] rounded-xl p-6 sm:p-8 flex flex-col gap-7',
+    articleSection:
+      'flex flex-col gap-2.5 pb-6 border-b border-[#E2E6EC] dark:border-[#242E42] last:pb-0 last:border-b-0',
+    bulletList: 'flex flex-col gap-2 pl-5 list-disc',
+    creditBox:
+      'mt-2 p-3.5 rounded-lg bg-[#F1F4F8] dark:bg-[#1A2233] border border-[#E2E6EC] dark:border-[#242E42] flex flex-col sm:flex-row sm:items-center justify-between gap-3',
+    ctaBar:
+      'bg-[#FFFFFF] dark:bg-[#131926] border border-[#E2E6EC] dark:border-[#242E42] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4',
+    inlineLinkButton:
+      'inline-flex items-center gap-1 font-sans text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer',
+    externalLink:
+      'inline-flex items-center gap-1 font-sans text-sm font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline break-all',
+  },
+
+  /** お問い合わせフォーム専用トークン */
+  contactForm: {
+    layoutGrid: 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start',
+    formColumn: 'lg:col-span-8 flex flex-col gap-5',
+    infoColumn: 'lg:col-span-4 flex flex-col gap-4',
+    card: 'bg-[#FFFFFF] dark:bg-[#131926] border border-[#E2E6EC] dark:border-[#242E42] rounded-xl p-5 sm:p-6 flex flex-col gap-5',
+    infoCard:
+      'bg-[#FFFFFF] dark:bg-[#131926] border border-[#E2E6EC] dark:border-[#242E42] rounded-xl p-5 flex flex-col gap-3.5',
+    fieldGroup: 'flex flex-col gap-1.5',
+    labelRow: 'flex items-center justify-between gap-2',
+    requiredMark: 'font-sans text-[11px] font-semibold text-[#B91C1C] dark:text-[#F87171]',
+    optionalMark: 'font-sans text-[11px] font-medium text-[#64748B] dark:text-[#64748B]',
+    categoryGrid: 'grid grid-cols-1 sm:grid-cols-2 gap-2.5',
+    categoryOptionBase:
+      'w-full text-left p-3 rounded-lg border flex flex-col gap-1 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF] dark:focus-visible:ring-[#60A5FA] dark:focus-visible:ring-offset-[#0B0F17] cursor-pointer',
+    categoryOptionActive:
+      'border-[#2563EB] dark:border-[#3B82F6] bg-[#EFF6FF] dark:bg-[#1E3A8A]/30',
+    categoryOptionInactive:
+      'border-[#E2E6EC] dark:border-[#242E42] bg-[#F7F8FA] dark:bg-[#0F1522] hover:bg-[#F3F6FA] dark:hover:bg-[#1B2436]',
+    textInput:
+      'w-full px-3.5 py-2.5 min-h-[44px] rounded-lg bg-[#FFFFFF] dark:bg-[#0F1522] border border-[#CBD5E1] dark:border-[#334155] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] dark:placeholder:text-[#64748B] font-sans text-sm transition-colors duration-150 ease-out focus:outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#2563EB]/20 dark:focus:ring-[#60A5FA]/20',
+    textInputError:
+      'w-full px-3.5 py-2.5 min-h-[44px] rounded-lg bg-[#FFFFFF] dark:bg-[#0F1522] border border-[#B91C1C] dark:border-[#F87171] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] dark:placeholder:text-[#64748B] font-sans text-sm transition-colors duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/20',
+    textarea:
+      'w-full px-3.5 py-2.5 min-h-[148px] rounded-lg bg-[#FFFFFF] dark:bg-[#0F1522] border border-[#CBD5E1] dark:border-[#334155] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] dark:placeholder:text-[#64748B] font-sans text-sm leading-relaxed resize-y transition-colors duration-150 ease-out focus:outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#2563EB]/20 dark:focus:ring-[#60A5FA]/20',
+    textareaError:
+      'w-full px-3.5 py-2.5 min-h-[148px] rounded-lg bg-[#FFFFFF] dark:bg-[#0F1522] border border-[#B91C1C] dark:border-[#F87171] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] dark:placeholder:text-[#64748B] font-sans text-sm leading-relaxed resize-y transition-colors duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/20',
+    checkboxRow:
+      'flex items-start gap-2.5 p-3 rounded-lg bg-[#F1F4F8] dark:bg-[#1A2233] border border-[#E2E6EC] dark:border-[#242E42]',
+    checkboxInput:
+      'mt-0.5 w-4 h-4 rounded accent-[#2563EB] dark:accent-[#3B82F6] cursor-pointer shrink-0',
+    submitButton:
+      'w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-lg bg-[#2563EB] dark:bg-[#3B82F6] hover:bg-[#1D4ED8] dark:hover:bg-[#2563EB] text-[#FFFFFF] font-sans text-sm font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF] dark:focus-visible:ring-[#60A5FA] dark:focus-visible:ring-offset-[#0B0F17] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed',
+    secondaryButton:
+      'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg bg-[#F1F4F8] dark:bg-[#1A2233] hover:bg-[#F3F6FA] dark:hover:bg-[#1B2436] border border-[#CBD5E1] dark:border-[#334155] text-[#0F172A] dark:text-[#F1F5F9] font-sans text-xs font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF] dark:focus-visible:ring-[#60A5FA] dark:focus-visible:ring-offset-[#0B0F17] cursor-pointer',
+    emailAddressBox:
+      'p-3 rounded-lg bg-[#F1F4F8] dark:bg-[#1A2233] border border-[#E2E6EC] dark:border-[#242E42] flex items-center justify-between gap-2',
+    statusBannerSuccess:
+      'p-4 rounded-xl bg-[#F0FDF4] dark:bg-[#052E16] border border-[#BBF7D0] dark:border-[#166534] flex flex-col gap-3',
+    statusBannerError:
+      'p-4 rounded-xl bg-[#FEF2F2] dark:bg-[#450A0A] border border-[#FECACA] dark:border-[#991B1B] flex flex-col gap-3',
+    honeypotField: 'sr-only',
+  },
+
   /** タイトル「SVG図鑑」本アイコン＋シンプルSVGワードマーク用トークン */
   brandSvg: {
     headerWrapper: 'inline-flex items-center shrink-0 select-none',

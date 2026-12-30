@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AdSenseBanner } from './components/AdSenseBanner';
 import { BottomNavBar } from './components/BottomNavBar';
 import { CategoryCarousel } from './components/CategoryCarousel';
+import { ContactPage } from './components/ContactPage';
 import {
   DownloadCompleteModal,
   DownloadCompleteNotice,
@@ -16,11 +17,14 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { FeedbackToast, ToastNotice } from './components/FeedbackToast';
 import { FilterToolbar } from './components/FilterToolbar';
 import { PaginationBar } from './components/PaginationBar';
+import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
+import { SiteFooter } from './components/SiteFooter';
 import { SpecimenCard } from './components/SpecimenCard';
 import { SpecimenCompactTile } from './components/SpecimenCompactTile';
 import { SpecimenDetailRow } from './components/SpecimenDetailRow';
 import { SpecimenInspector } from './components/SpecimenInspector';
 import { SvgBenefitsPage } from './components/SvgBenefitsPage';
+import { TermsOfServicePage } from './components/TermsOfServicePage';
 import { TopBar } from './components/TopBar';
 import { APP_CONFIG } from './config/appConfig';
 import { SVG_CATEGORIES } from './data/categories';
@@ -41,6 +45,7 @@ import {
   SvgCatalogService,
 } from './services/SvgCatalogService';
 import { SvgExporterService } from './services/SvgExporterService';
+import { ViewRouteService } from './services/ViewRouteService';
 import { GLOBAL_THEME } from './theme/theme';
 
 /**
@@ -60,9 +65,12 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
     () => new PaginationService(APP_CONFIG.pagination.pageSize),
     []
   );
+  const viewRouteService = useMemo(() => new ViewRouteService(), []);
 
-  // 表示ページ切替状態（図鑑一覧 / SVGメリット解説ページ）
-  const [viewMode, setViewMode] = useState<AppViewMode>('catalog');
+  // 表示ページ切替状態（図鑑一覧 / SVGメリット解説 / 利用規約 / プライバシーポリシー / お問い合わせ）
+  const [viewMode, setViewMode] = useState<AppViewMode>(() =>
+    viewRouteService.resolveCurrentViewMode()
+  );
 
   // テーマモード状態（初期化時に保存値を読み込み、<html>へ同期）
   const [themeMode, setThemeMode] = useState<ThemeMode>(() =>
@@ -123,6 +131,22 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
     root.style.colorScheme = themeMode;
     preferencesRepo.saveThemeMode(themeMode);
   }, [themeMode, preferencesRepo]);
+
+  /** URLハッシュと表示ページ状態の同期（直接リンク・戻る操作への対応） */
+  useEffect(() => {
+    viewRouteService.syncHash(viewMode);
+  }, [viewMode, viewRouteService]);
+
+  useEffect(() => {
+    const handleHashChange = (): void => {
+      setViewMode(viewRouteService.resolveCurrentViewMode());
+      setIsMobileInspectorOpen(false);
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, [viewRouteService]);
 
   /** トーストタイマーのアンマウント時クリーンアップ */
   useEffect(() => {
@@ -245,16 +269,16 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
     setSelectedCategoryId('all');
   }, []);
 
-  /** 下部タブナビゲーションによる画面切替（HOME / SVG特徴） */
+  /** 下部タブおよびフッターリンクによる画面切替（HOME / SVG特徴 / 利用規約 / プライバシーポリシー / お問い合わせ） */
   const handleSelectViewMode = useCallback((mode: AppViewMode): void => {
     setViewMode(mode);
-    if (mode === 'benefits') {
+    if (mode !== 'catalog') {
       setIsMobileInspectorOpen(false);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  /** SVG特徴ページからHOME（図鑑一覧）へ戻る */
+  /** サブページからHOME（図鑑一覧）へ戻る */
   const handleBackToCatalog = useCallback((): void => {
     setViewMode('catalog');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -540,6 +564,24 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
           onBackToCatalog={handleBackToCatalog}
           onCopySampleCode={handleCopySampleCode}
         />
+      ) : viewMode === 'terms' ? (
+        <TermsOfServicePage
+          onBackToCatalog={handleBackToCatalog}
+          onOpenContact={() => handleSelectViewMode('contact')}
+          onCopyText={handleCopySampleCode}
+        />
+      ) : viewMode === 'privacy' ? (
+        <PrivacyPolicyPage
+          onBackToCatalog={handleBackToCatalog}
+          onOpenContact={() => handleSelectViewMode('contact')}
+        />
+      ) : viewMode === 'contact' ? (
+        <ContactPage
+          onBackToCatalog={handleBackToCatalog}
+          onOpenTerms={() => handleSelectViewMode('terms')}
+          onOpenPrivacy={() => handleSelectViewMode('privacy')}
+          onCopyText={handleCopySampleCode}
+        />
       ) : (
         <>
           {/* タイトル・検索・一覧カラー・表示形式切替帯 */}
@@ -729,21 +771,11 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
         </>
       )}
 
-      {/* フッター（簡潔な著作権とバージョン情報のみ） */}
-      <footer
-        className={`border-t ${GLOBAL_THEME.borders.hairline} ${GLOBAL_THEME.surfaces.panel} mt-8`}
-      >
-        <div
-          className={`${GLOBAL_THEME.spacing.pageContainer} py-5 flex flex-col sm:flex-row items-center justify-between gap-2 ${GLOBAL_THEME.typography.meta} ${GLOBAL_THEME.text.muted}`}
-        >
-          <span>
-            {APP_CONFIG.appName} — {APP_CONFIG.appSubtitle} ({APP_CONFIG.version})
-          </span>
-          <span>
-            収録SVGはすべて viewBox 24×24 設計・コードコピー＆SVG/PNG書き出し対応
-          </span>
-        </div>
-      </footer>
+      {/* フッター（ブランド・法務／お問い合わせリンク・コピーライト表記） */}
+      <SiteFooter
+        activeViewMode={viewMode}
+        onSelectViewMode={handleSelectViewMode}
+      />
 
       {/* SVG/PNG保存完了メッセージ＋ディスプレイ広告モーダル */}
       <DownloadCompleteModal
