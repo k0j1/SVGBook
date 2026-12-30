@@ -8,7 +8,7 @@ export const APP_CONFIG = {
   /** 英語サブタイトル */
   appSubtitle: 'Vector Specimen Atlas',
   /** タイトル画面に表示するセマンティックバージョン（修正ごとに3桁目を更新） */
-  version: 'v1.0.40',
+  version: 'v1.0.41',
   /** ローカルストレージのキー名 */
   storageKeys: {
     favorites: 'svg_zukan_favorites_v1',

@@ -9,7 +9,7 @@
 #     - FTP_SERVER_DIR : アップロード先ディレクトリ（例: /public_html/。既定: ./）
 #     - FTP_PORT       : FTP ポート番号（既定: 21）
 #     - FTP_PROTOCOL   : 接続プロトコル ftp / ftps / ftps-legacy（既定: ftps）
-#     - FTP_BASE_PATH  : 公開URLのベースパス（サブディレクトリ公開時は /svg-zukan/ 等。既定: /）
+#     - FTP_BASE_PATH  : 公開URLのベースパス（既定: ./ でサブディレクトリ配置にも自動対応）
 name: Deploy to FTP Server
 
 on:
@@ -22,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       base_path:
-        description: '公開ベースパス（空欄時は FTP_BASE_PATH または "/" を使用）'
+        description: '公開ベースパス（空欄時は FTP_BASE_PATH または "./" を使用）'
         required: false
         default: ''
         type: string
@@ -99,8 +99,8 @@ jobs:
               ;;
           esac
 
-          # 公開ベースパス（未設定時は "/"）
-          BASE_PATH="${RAW_BASE_PATH:-/}"
+          # 公開ベースパス（未設定時は相対パス "./" を使用し、ルート・サブディレクトリ両対応にする）
+          BASE_PATH="${RAW_BASE_PATH:-./}"
 
           echo "ready=true" >> "$GITHUB_OUTPUT"
           echo "server_dir=${SERVER_DIR}" >> "$GITHUB_OUTPUT"

@@ -5,13 +5,17 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 /**
- * デプロイ先のベースパス（例: GitHub Pagesの "/repo-name/" やルート "/"）を正規化する。
+ * デプロイ先のベースパス（例: GitHub Pagesの "/repo-name/"、ルート "/"、相対パス "./"）を正規化する。
  * 環境変数 VITE_BASE_PATH が未指定または空の場合は "/" を返す。
+ * FTP等のサブディレクトリ配置向けに "./"（または "."）が指定された場合は相対パス "./" をそのまま返す。
  */
 function resolveBasePath(rawBasePath?: string): string {
   const trimmed = (rawBasePath ?? '').trim();
   if (!trimmed || trimmed === '/') {
     return '/';
+  }
+  if (trimmed === '.' || trimmed === './') {
+    return './';
   }
   const withLeadingSlash = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
   return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`;
