@@ -4,12 +4,14 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AdSenseBanner } from './components/AdSenseBanner';
 import { BottomNavBar } from './components/BottomNavBar';
 import { CategorySidebar } from './components/CategorySidebar';
 import { EmptyState } from './components/EmptyState';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FeedbackToast, ToastNotice } from './components/FeedbackToast';
 import { FilterToolbar } from './components/FilterToolbar';
+import { PaginationBar } from './components/PaginationBar';
 import { SpecimenCard } from './components/SpecimenCard';
 import { SpecimenCompactTile } from './components/SpecimenCompactTile';
 import { SpecimenDetailRow } from './components/SpecimenDetailRow';
@@ -25,6 +27,7 @@ import {
   SvgIconAsset,
   SvgRenderOptions,
 } from './domain/SvgIconAsset';
+import { PaginationService } from './services/PaginationService';
 import {
   PreferencesRepository,
   ThemeMode,
@@ -49,6 +52,10 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
   );
   const exporterService = useMemo(() => new SvgExporterService(), []);
   const preferencesRepo = useMemo(() => new PreferencesRepository(), []);
+  const paginationService = useMemo(
+    () => new PaginationService(APP_CONFIG.pagination.pageSize),
+    []
+  );
 
   // 表示ページ切替状態（図鑑一覧 / SVGメリット解説ページ）
   const [viewMode, setViewMode] = useState<AppViewMode>('catalog');
@@ -69,6 +76,9 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
   const [listAutoAnimate, setListAutoAnimate] = useState<boolean>(() =>
     preferencesRepo.loadListAutoAnimate()
   );
+  // 100件超表示時の現在ページ番号（1始まり）および一覧先頭スクロール参照
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const catalogSectionRef = useRef<HTMLElement | null>(null);
 
   // お気に入り管理状態
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(() =>
@@ -156,6 +166,55 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
       favoriteIds,
     ]
   );
+
+  /** 検索条件・カテゴリー・ナビ切替時は先頭ページへ戻す */
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [query, selectedCategoryId, activeNavGroup]);
+
+  /** 100件超の場合にページ単位で切り出した一覧およびページネーション状態 */
+  const paginatedCatalog = useMemo(
+    () => paginationService.paginate(filteredAssets, currentPage),
+    [paginationService, filteredAssets, currentPage]
+  );
+
+  /** お気に入り解除等で総ページ数が減った場合に現在ページ番号を安全に同期 */
+  useEffect(() => {
+    if (paginatedCatalog.currentPage !== currentPage) {
+      setCurrentPage(paginatedCatalog.currentPage);
+    }
+  }, [paginatedCatalog.currentPage, currentPage]);
+
+  /** ページネーションUI用の1行スマート表示向けページ番号トークン配列 */
+  const pageTokens = useMemo(
+    () =>
+      paginationService.buildCompactPageTokens(
+        paginatedCatalog.currentPage,
+        paginatedCatalog.totalPages
+      ),
+    [paginationService, paginatedCatalog.currentPage, paginatedCatalog.totalPages]
+  );
+
+  /** クイックジャンプ用セレクター向けの全ページ番号配列 */
+  const pageNumbers = useMemo(
+    () => paginationService.buildPageNumbers(paginatedCatalog.totalPages),
+    [paginationService, paginatedCatalog.totalPages]
+  );
+
+  /** ページ切替時に現在ページを更新し一覧先頭へスムーズスクロールする */
+  const handlePageChange = useCallback((nextPage: number): void => {
+    setCurrentPage(nextPage);
+    try {
+      const target = catalogSectionRef.current;
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    } catch {
+      window.scrollTo(0, 0);
+    }
+  }, []);
 
   /** 現在選択中のアイコンアセット（常に有効な実体へフォールバック） */
   const selectedAsset = useMemo<SvgIconAsset | undefined>(() => {
@@ -475,7 +534,11 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
             />
 
             {/* 中央カタログ領域 */}
-            <section aria-label="SVGアイコン一覧" className="flex-1 min-w-0 w-full flex flex-col gap-4">
+            <section
+              ref={catalogSectionRef}
+              aria-label="SVGアイコン一覧"
+              className="flex-1 min-w-0 w-full flex flex-col gap-4 scroll-mt-20"
+            >
               {/* カテゴリー見出し帯（特定カテゴリーまたはお気に入り選択時に表示） */}
               {(activeCategoryDef || activeNavGroup === 'favorites') && (
                 <div className="flex flex-col gap-1 pb-1">
@@ -492,7 +555,27 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
                 </div>
               )}
 
-              {filteredAssets.length === 0 ? (
+              {/* カテゴリ下のアイコン一覧 開始広告枠 */}
+              <AdSenseBanner placement="catalogTop" />
+
+              {/* 100件を超える場合の上部ページ切り替えバー */}
+              {paginatedCatalog.hasPagination && (
+                <PaginationBar
+                  currentPage={paginatedCatalog.currentPage}
+                  totalPages={paginatedCatalog.totalPages}
+                  totalItems={paginatedCatalog.totalItems}
+                  displayStart={paginatedCatalog.displayStart}
+                  displayEnd={paginatedCatalog.displayEnd}
+                  pageTokens={pageTokens}
+                  pageNumbers={pageNumbers}
+                  hasPrev={paginatedCatalog.hasPrev}
+                  hasNext={paginatedCatalog.hasNext}
+                  position="top"
+                  onPageChange={handlePageChange}
+                />
+              )}
+
+              {paginatedCatalog.totalItems === 0 ? (
                 <EmptyState
                   isFavoritesMode={activeNavGroup === 'favorites'}
                   query={query}
@@ -500,7 +583,7 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
                 />
               ) : viewLayout === 'compact' ? (
                 <div className={GLOBAL_THEME.layout.specimenCompactGrid}>
-                  {filteredAssets.map((asset) => (
+                  {paginatedCatalog.items.map((asset) => (
                     <SpecimenCompactTile
                       key={asset.id}
                       asset={asset}
@@ -515,7 +598,7 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
                 </div>
               ) : viewLayout === 'detail' ? (
                 <div className={GLOBAL_THEME.layout.specimenDetailList}>
-                  {filteredAssets.map((asset) => (
+                  {paginatedCatalog.items.map((asset) => (
                     <SpecimenDetailRow
                       key={asset.id}
                       asset={asset}
@@ -536,7 +619,7 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
                 </div>
               ) : (
                 <div className={GLOBAL_THEME.layout.specimenGrid}>
-                  {filteredAssets.map((asset) => (
+                  {paginatedCatalog.items.map((asset) => (
                     <SpecimenCard
                       key={asset.id}
                       asset={asset}
@@ -553,6 +636,26 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
                   ))}
                 </div>
               )}
+
+              {/* 100件を超える場合の下部ページ切り替えバー */}
+              {paginatedCatalog.hasPagination && (
+                <PaginationBar
+                  currentPage={paginatedCatalog.currentPage}
+                  totalPages={paginatedCatalog.totalPages}
+                  totalItems={paginatedCatalog.totalItems}
+                  displayStart={paginatedCatalog.displayStart}
+                  displayEnd={paginatedCatalog.displayEnd}
+                  pageTokens={pageTokens}
+                  pageNumbers={pageNumbers}
+                  hasPrev={paginatedCatalog.hasPrev}
+                  hasNext={paginatedCatalog.hasNext}
+                  position="bottom"
+                  onPageChange={handlePageChange}
+                />
+              )}
+
+              {/* カテゴリ下のアイコン一覧 終了広告枠 */}
+              <AdSenseBanner placement="catalogBottom" />
             </section>
 
             {/* 右インスペクター（デスクトップ常時表示・モバイル時はタップでシート展開） */}

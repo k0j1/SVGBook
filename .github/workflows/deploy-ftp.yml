@@ -1,0 +1,163 @@
+# 本番ビルド成果物 (./dist/) を FTP / FTPS サーバーへ自動アップロードする GitHub Actions ワークフロー
+#
+# 【事前設定】リポジトリの Settings > Secrets and variables > Actions にて以下を登録してください:
+#   ■ 必須 Secrets:
+#     - FTP_SERVER     : FTP サーバーのホスト名（例: ftp.example.com）
+#     - FTP_USERNAME   : FTP ログインユーザー名
+#     - FTP_PASSWORD   : FTP ログインパスワード
+#   ■ 任意 Variables または Secrets（未設定時はデフォルト値を使用）:
+#     - FTP_SERVER_DIR : アップロード先ディレクトリ（例: /public_html/。既定: ./）
+#     - FTP_PORT       : FTP ポート番号（既定: 21）
+#     - FTP_PROTOCOL   : 接続プロトコル ftp / ftps / ftps-legacy（既定: ftps）
+#     - FTP_BASE_PATH  : 公開URLのベースパス（サブディレクトリ公開時は /svg-zukan/ 等。既定: /）
+name: Deploy to FTP Server
+
+on:
+  # main / master ブランチへのプッシュ時に自動ビルド＆FTPアップロード
+  push:
+    branches:
+      - main
+      - master
+  # GitHub の Actions タブから手動実行（公開ベースパスやクリーンデプロイも指定可能）
+  workflow_dispatch:
+    inputs:
+      base_path:
+        description: '公開ベースパス（空欄時は FTP_BASE_PATH または "/" を使用）'
+        required: false
+        default: ''
+        type: string
+      clean_slate:
+        description: 'アップロード先を一度クリーンにして再同期する（注意して使用）'
+        required: false
+        default: false
+        type: boolean
+
+# 読み取り専用の最小権限のみ付与
+permissions:
+  contents: read
+
+# 同時アップロードによるサーバー上のファイル破損を防止
+concurrency:
+  group: ftp-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-ftp-deploy:
+    name: Build & FTP Upload
+    runs-on: ubuntu-latest
+    steps:
+      - name: FTP接続設定とシークレットを検証・正規化
+        id: ftp_config
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          RAW_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR || vars.FTP_SERVER_DIR }}
+          RAW_PORT: ${{ secrets.FTP_PORT || vars.FTP_PORT }}
+          RAW_PROTOCOL: ${{ secrets.FTP_PROTOCOL || vars.FTP_PROTOCOL }}
+          RAW_BASE_PATH: ${{ inputs.base_path || secrets.FTP_BASE_PATH || vars.FTP_BASE_PATH }}
+        run: |
+          # 必須シークレットが未設定の場合のエラー・スキップ制御（認証情報自体はログへ出力しない）
+          MISSING=""
+          if [ -z "${FTP_SERVER}" ]; then MISSING="${MISSING} FTP_SERVER"; fi
+          if [ -z "${FTP_USERNAME}" ]; then MISSING="${MISSING} FTP_USERNAME"; fi
+          if [ -z "${FTP_PASSWORD}" ]; then MISSING="${MISSING} FTP_PASSWORD"; fi
+
+          if [ -n "${MISSING}" ]; then
+            if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+              echo "::error::FTPデプロイに必要な GitHub Secrets が未設定です:${MISSING}"
+              echo "Settings > Secrets and variables > Actions にて設定してください。" >&2
+              exit 1
+            else
+              echo "::warning::FTP Secrets (${MISSING} ) が未設定のため FTP アップロードをスキップします。"
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          # アップロード先ディレクトリを末尾スラッシュ付きへ正規化（FTP-Deploy-Action要件）
+          SERVER_DIR="${RAW_SERVER_DIR:-./}"
+          case "$SERVER_DIR" in
+            */) ;;
+            *) SERVER_DIR="${SERVER_DIR}/" ;;
+          esac
+
+          # ポート番号を数値検証し、未設定・不正値時は 21 へフォールバック
+          PORT="${RAW_PORT:-21}"
+          if ! echo "$PORT" | grep -Eq '^[0-9]+$'; then
+            echo "::warning::FTP_PORT の値が不正なため既定値 21 を使用します。"
+            PORT="21"
+          fi
+
+          # 接続プロトコルを検証（ftp / ftps / ftps-legacy 以外は ftps へフォールバック）
+          PROTOCOL="${RAW_PROTOCOL:-ftps}"
+          case "$PROTOCOL" in
+            ftp|ftps|ftps-legacy) ;;
+            *)
+              echo "::warning::FTP_PROTOCOL の値が不正なため既定値 ftps を使用します。"
+              PROTOCOL="ftps"
+              ;;
+          esac
+
+          # 公開ベースパス（未設定時は "/"）
+          BASE_PATH="${RAW_BASE_PATH:-/}"
+
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "server_dir=${SERVER_DIR}" >> "$GITHUB_OUTPUT"
+          echo "port=${PORT}" >> "$GITHUB_OUTPUT"
+          echo "protocol=${PROTOCOL}" >> "$GITHUB_OUTPUT"
+          echo "base_path=${BASE_PATH}" >> "$GITHUB_OUTPUT"
+          echo "FTP設定検証完了: protocol=${PROTOCOL}, port=${PORT}, base_path=${BASE_PATH}"
+
+      - name: リポジトリをチェックアウト
+        if: steps.ftp_config.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Node.js 環境をセットアップ
+        if: steps.ftp_config.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 依存パッケージをインストール
+        if: steps.ftp_config.outputs.ready == 'true'
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: TypeScript 型チェックを実行
+        if: steps.ftp_config.outputs.ready == 'true'
+        run: npm run lint
+
+      - name: 本番バンドルをビルド
+        if: steps.ftp_config.outputs.ready == 'true'
+        env:
+          VITE_BASE_PATH: ${{ steps.ftp_config.outputs.base_path }}
+        run: npm run build
+
+      - name: ビルド成果物の整合性を検証
+        if: steps.ftp_config.outputs.ready == 'true'
+        run: |
+          if [ ! -f dist/index.html ]; then
+            echo "::error::dist/index.html が生成されていないためアップロードを中止します。"
+            exit 1
+          fi
+
+      - name: FTPサーバーへビルド成果物をアップロード
+        if: steps.ftp_config.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ steps.ftp_config.outputs.port }}
+          protocol: ${{ steps.ftp_config.outputs.protocol }}
+          local-dir: ./dist/
+          server-dir: ${{ steps.ftp_config.outputs.server_dir }}
+          dangerous-clean-slate: ${{ github.event_name == 'workflow_dispatch' && inputs.clean_slate == true }}
+          exclude: |
+            **/.git*
+            **/.DS_Store

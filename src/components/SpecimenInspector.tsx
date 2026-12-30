@@ -19,6 +19,7 @@ import {
 import { GLOBAL_THEME, PreviewBackdropId } from '../theme/theme';
 import { ThemeMode } from '../services/PreferencesRepository';
 import { AnimatedSvgCodeGenerator } from '../services/AnimatedSvgCodeGenerator';
+import { AdSenseBanner } from './AdSenseBanner';
 import { InspectorColorPicker } from './InspectorColorPicker';
 import { SvgRenderer } from './SvgRenderer';
 
@@ -524,6 +525,9 @@ export const SpecimenInspector: React.FC<SpecimenInspectorProps> = ({
           </div>
         </div>
       </div>
+
+      {/* アイコンプレビュー画面内 広告枠 */}
+      <AdSenseBanner placement="inspector" />
     </div>
   );
 

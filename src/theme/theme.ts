@@ -569,6 +569,47 @@ export const GLOBAL_THEME = {
     alignRight: 'right-0',
   },
 
+  /** Google AdSense 広告スロット用レイアウトトークン */
+  adSlot: {
+    catalogTopWrapper: 'w-full min-w-0 overflow-hidden',
+    catalogBottomWrapper: 'w-full min-w-0 overflow-hidden pt-2',
+    inspectorWrapper: 'pt-4 border-t border-[#E2E6EC] dark:border-[#242E42] w-full min-w-0 overflow-hidden',
+    insElement: 'adsbygoogle block w-full',
+  },
+
+  /** ページネーションバー用デザイントークン（全画面幅で1行に収まるスマート設計） */
+  pagination: {
+    container:
+      'w-full flex flex-row flex-nowrap items-center justify-between gap-2 px-3 py-1.5 bg-[#FFFFFF] dark:bg-[#131926] border border-[#E2E6EC] dark:border-[#242E42] rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.3)]',
+    summaryGroup:
+      'flex items-center gap-1 min-w-0 shrink-0 text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap',
+    summaryRange: 'font-mono tabular-nums font-semibold text-[#0F172A] dark:text-[#F1F5F9]',
+    summaryDivider: 'text-[#CBD5E1] dark:text-[#334155] select-none',
+    summaryTotal: 'font-mono tabular-nums',
+    summaryUnit: 'hidden sm:inline font-sans ml-0.5',
+    controlsGroup: 'flex items-center gap-1 shrink-0',
+    arrowButton:
+      'inline-flex items-center justify-center w-8 h-8 rounded-lg border border-transparent hover:border-[#E2E6EC] dark:hover:border-[#242E42] bg-transparent hover:bg-[#F1F4F8] dark:hover:bg-[#1A2233] text-[#0F172A] dark:text-[#F1F5F9] transition-colors duration-150 ease-out cursor-pointer disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:border-transparent disabled:cursor-not-allowed',
+    prevButtonOrder: 'order-1',
+    nextButtonOrder: 'order-3',
+    pageStrip:
+      'order-2 hidden sm:flex lg:hidden xl:flex items-center gap-0.5 px-0.5 py-0.5 rounded-lg bg-[#F1F4F8]/80 dark:bg-[#0B0F17]/60 border border-[#E2E6EC]/80 dark:border-[#242E42]/80',
+    pageButtonBase:
+      'inline-flex items-center justify-center min-w-[28px] h-7 px-1.5 rounded-md font-mono text-xs tabular-nums transition-colors duration-150 ease-out cursor-pointer',
+    pageButtonActive:
+      'bg-[#2563EB] dark:bg-[#3B82F6] text-[#FFFFFF] font-semibold shadow-[0_1px_2px_rgba(37,99,235,0.28)]',
+    pageButtonIdle:
+      'bg-transparent hover:bg-[#FFFFFF] dark:hover:bg-[#1A2233] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]',
+    ellipsis:
+      'inline-flex items-center justify-center w-5 h-7 text-xs text-[#64748B] dark:text-[#64748B] select-none',
+    jumpSelectWrapper:
+      'relative inline-flex items-center order-2 sm:order-4 lg:order-2 xl:order-4 sm:ml-1 lg:ml-0 xl:ml-1',
+    jumpSelect:
+      'appearance-none h-8 pl-2.5 pr-6 rounded-lg border border-[#E2E6EC] dark:border-[#242E42] bg-[#F1F4F8] dark:bg-[#1A2233] hover:bg-[#E2E8F0] dark:hover:bg-[#243047] text-[#0F172A] dark:text-[#F1F5F9] font-mono text-xs font-medium tabular-nums transition-colors duration-150 ease-out cursor-pointer',
+    jumpSelectIcon:
+      'pointer-events-none absolute right-1.5 text-[#64748B] dark:text-[#94A3B8]',
+  },
+
   /** SVGアイコン全体およびパーツ単位のホバー／クリック用アニメーションクラスマップ */
   svgAnimations: {
     base: 'svg-anim-base',
