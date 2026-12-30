@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
-  Check,
   CheckCircle2,
   Copy,
   FileText,
@@ -58,7 +57,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   const [errors, setErrors] = useState<ContactValidationErrors>({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submitResult, setSubmitResult] = useState<ContactSubmitResult | null>(null);
-  const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
 
   const updateField = <K extends keyof ContactInquiryPayload>(
     key: K,
@@ -102,12 +100,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleCopyEmailAddress = async (): Promise<void> => {
-    await onCopyText(APP_CONFIG.site.contactEmail, 'お問い合わせメールアドレス');
-    setCopiedEmail(true);
-    window.setTimeout(() => setCopiedEmail(false), 1600);
   };
 
   const handleCopyDraftSummary = async (): Promise<void> => {
@@ -451,44 +443,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({
           </form>
         </section>
 
-        {/* 右カラム: 直接メール連絡先および関連ページ案内 */}
-        <aside aria-label="直接の連絡先とご案内" className={GLOBAL_THEME.contactForm.infoColumn}>
-          <div className={GLOBAL_THEME.contactForm.infoCard}>
-            <h2 className={`${GLOBAL_THEME.typography.sectionTitle} ${GLOBAL_THEME.text.primary}`}>
-              メールでの直接お問い合わせ
-            </h2>
-            <p className={`${GLOBAL_THEME.typography.bodySmall} ${GLOBAL_THEME.text.secondary}`}>
-              添付ファイルがある場合やメールソフトから直接ご連絡いただく場合は、以下のアドレス宛にお送りください。
-            </p>
-
-            <div className={GLOBAL_THEME.contactForm.emailAddressBox}>
-              <a
-                href={`mailto:${APP_CONFIG.site.contactEmail}`}
-                className={`${GLOBAL_THEME.typography.code} ${GLOBAL_THEME.text.accent} hover:underline truncate`}
-              >
-                {APP_CONFIG.site.contactEmail}
-              </a>
-              <button
-                type="button"
-                onClick={handleCopyEmailAddress}
-                aria-label="メールアドレスをコピー"
-                className={GLOBAL_THEME.contactForm.secondaryButton}
-              >
-                {copiedEmail ? (
-                  <>
-                    <Check size={13} aria-hidden="true" />
-                    <span>完了</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={13} aria-hidden="true" />
-                    <span>コピー</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-
+        {/* 右カラム: 関連ページ案内 */}
+        <aside aria-label="お問い合わせ前のご案内" className={GLOBAL_THEME.contactForm.infoColumn}>
           <div className={GLOBAL_THEME.contactForm.infoCard}>
             <h2 className={`${GLOBAL_THEME.typography.sectionTitle} ${GLOBAL_THEME.text.primary}`}>
               お問い合わせ前のご確認

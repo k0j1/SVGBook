@@ -8,7 +8,7 @@ export const APP_CONFIG = {
   /** 英語サブタイトル */
   appSubtitle: 'Vector Specimen Atlas',
   /** タイトル画面に表示するセマンティックバージョン（修正ごとに3桁目を更新） */
-  version: 'v1.0.46',
+  version: 'v1.0.47',
   /** サイト運営者・コピーライト・お問い合わせ窓口情報 */
   site: {
     copyright: '© 2026 k0j1（takahara-booK.com）',

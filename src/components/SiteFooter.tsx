@@ -86,9 +86,6 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
           <p className={`${GLOBAL_THEME.typography.meta} ${GLOBAL_THEME.text.secondary}`}>
             {APP_CONFIG.site.copyright}
           </p>
-          <p className={`${GLOBAL_THEME.typography.meta} ${GLOBAL_THEME.text.muted}`}>
-            商用利用可・クレジット任意・加工改変自由
-          </p>
         </div>
       </div>
     </footer>
