@@ -5,6 +5,7 @@ import { AppViewMode, NavGroupId } from '../domain/SvgCategory';
 import { ThemeMode } from '../services/PreferencesRepository';
 import { GLOBAL_THEME } from '../theme/theme';
 import { IconTooltip } from './IconTooltip';
+import { SvgBrandTitle } from './SvgBrandTitle';
 
 /**
  * 厳格な3ゾーン構造のトップタイトルバー。
@@ -50,14 +51,15 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div
         className={`${GLOBAL_THEME.spacing.pageContainer} ${GLOBAL_THEME.spacing.headerPadding} flex items-center justify-between ${GLOBAL_THEME.spacing.headerGap}`}
       >
-        {/* ゾーン1: ブランドワードマークおよびバージョン表示 */}
+        {/* ゾーン1: リッチSVGブランドワードマークおよびバージョン表示 */}
         <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onResetHome}
-            className={`${GLOBAL_THEME.typography.brand} ${GLOBAL_THEME.text.primary} ${GLOBAL_THEME.motion.fast} ${GLOBAL_THEME.motion.focusRing} ${GLOBAL_THEME.radii.sm} cursor-pointer`}
+            aria-label={`${APP_CONFIG.appName} ホームへ戻る`}
+            className={`inline-flex items-center ${GLOBAL_THEME.motion.fast} ${GLOBAL_THEME.motion.focusRing} ${GLOBAL_THEME.radii.sm} cursor-pointer`}
           >
-            {APP_CONFIG.appName}
+            <SvgBrandTitle variant="header" themeMode={themeMode} />
           </button>
           <span
             aria-label={`バージョン ${APP_CONFIG.version}`}

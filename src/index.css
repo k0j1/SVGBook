@@ -2844,3 +2844,14 @@
 .svg-anim-ambient .svg-part-key-turn {
   animation-duration: 1500ms;
 }
+
+/* --- カルーセル横スクロール時のOS標準スクロールバー非表示ユーティリティ --- */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+

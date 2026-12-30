@@ -6,7 +6,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AdSenseBanner } from './components/AdSenseBanner';
 import { BottomNavBar } from './components/BottomNavBar';
-import { CategorySidebar } from './components/CategorySidebar';
+import { CategoryCarousel } from './components/CategoryCarousel';
 import { EmptyState } from './components/EmptyState';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FeedbackToast, ToastNotice } from './components/FeedbackToast';
@@ -514,6 +514,7 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
             viewLayout={viewLayout}
             activeNavGroup={activeNavGroup}
             listAutoAnimate={listAutoAnimate}
+            themeMode={themeMode}
             onQueryChange={setQuery}
             onCatalogColorChange={handleCatalogColorChange}
             onViewLayoutChange={handleViewLayoutChange}
@@ -521,18 +522,27 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
             onToggleListAutoAnimate={handleToggleListAutoAnimate}
           />
 
-          {/* メインワークスペース（左カテゴリー / 中央カタログ / 右インスペクター） */}
+          {/* カテゴリー上部の横長広告枠（上部専用 horizontal バナー形式） */}
+          <div className={GLOBAL_THEME.adSlot.categoryTopSection}>
+            <div className={GLOBAL_THEME.spacing.pageContainer}>
+              <AdSenseBanner placement="categoryTop" />
+            </div>
+          </div>
+
+          {/* オリジナルSVG画像付き横スライド式カテゴリーカルーセル */}
+          <CategoryCarousel
+            categories={catalogService.getCategories()}
+            selectedCategoryId={selectedCategoryId}
+            categoryCounts={categoryCounts}
+            totalCount={catalogService.getTotalCount()}
+            themeMode={themeMode}
+            onSelectCategory={handleSelectCategory}
+          />
+
+          {/* メインワークスペース（カタログ一覧 / 右インスペクター） */}
           <main
             className={`${GLOBAL_THEME.spacing.pageContainer} ${GLOBAL_THEME.layout.mainWorkspace} w-full`}
           >
-            <CategorySidebar
-              categories={catalogService.getCategories()}
-              selectedCategoryId={selectedCategoryId}
-              categoryCounts={categoryCounts}
-              totalCount={catalogService.getTotalCount()}
-              onSelectCategory={handleSelectCategory}
-            />
-
             {/* 中央カタログ領域 */}
             <section
               ref={catalogSectionRef}
@@ -554,9 +564,6 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
                   </p>
                 </div>
               )}
-
-              {/* カテゴリ下のアイコン一覧 開始広告枠 */}
-              <AdSenseBanner placement="catalogTop" />
 
               {/* 100件を超える場合の上部ページ切り替えバー */}
               {paginatedCatalog.hasPagination && (

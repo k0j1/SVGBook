@@ -571,10 +571,173 @@ export const GLOBAL_THEME = {
 
   /** Google AdSense 広告スロット用レイアウトトークン */
   adSlot: {
+    /** カテゴリー直上に配置する横長広告セクションコンテナ */
+    categoryTopSection: 'w-full pt-4 pb-1',
+    /** 上部横長バナー用ラッパー（スクエア化を防ぎ横長比率を維持） */
+    categoryTopWrapper:
+      'w-full max-w-[970px] mx-auto min-w-0 flex items-center justify-center overflow-hidden rounded-lg',
     catalogTopWrapper: 'w-full min-w-0 overflow-hidden',
     catalogBottomWrapper: 'w-full min-w-0 overflow-hidden pt-2',
     inspectorWrapper: 'pt-4 border-t border-[#E2E6EC] dark:border-[#242E42] w-full min-w-0 overflow-hidden',
     insElement: 'adsbygoogle block w-full',
+    /** 上部専用の横長バナーサイズ（モバイル 60px / デスクトップ 90px の横長固定高） */
+    insElementHorizontal: 'adsbygoogle block w-full h-[60px] sm:h-[90px]',
+  },
+
+  /** タイトル「SVG図鑑」本アイコン＋シンプルSVGワードマーク用トークン */
+  brandSvg: {
+    headerWrapper: 'inline-flex items-center shrink-0 select-none',
+    headerSvg: 'h-7 w-auto block',
+    heroWrapper: 'inline-flex items-center shrink-0 select-none',
+    heroSvg: 'h-8 sm:h-9 w-auto block',
+    palette: {
+      light: {
+        svgGradStart: '#1E3A8A',
+        svgGradMid: '#2563EB',
+        svgGradEnd: '#0284C7',
+        kanjiGradStart: '#1C1917',
+        kanjiGradEnd: '#44403C',
+        kanjiShadow: 'rgba(120, 53, 15, 0.14)',
+        frameStroke: '#93C5FD',
+        anchorFill: '#FFFFFF',
+        anchorStroke: '#2563EB',
+        ruleGradStart: '#B45309',
+        ruleGradEnd: '#2563EB',
+        emblemBg: '#F5EFE6',
+        emblemBorder: '#D6C7B2',
+        /** 見開き図鑑・装丁プレート用カラー */
+        paperStart: '#FFFDFA',
+        paperEnd: '#F5EFE4',
+        paperEdge: '#E5DAC8',
+        bookCover: '#1E3A8A',
+        bookCoverEdge: '#172554',
+        spineCrease: '#D6C7B2',
+        goldAccent: '#B45309',
+        goldSoft: '#D97706',
+        ribbonFill: '#DC2626',
+        ribbonShadow: '#991B1B',
+        subtitleInk: '#78716C',
+      },
+      dark: {
+        svgGradStart: '#93C5FD',
+        svgGradMid: '#60A5FA',
+        svgGradEnd: '#38BDF8',
+        kanjiGradStart: '#FAF7F2',
+        kanjiGradEnd: '#D6D3D1',
+        kanjiShadow: 'rgba(15, 23, 42, 0.65)',
+        frameStroke: '#3B82F6',
+        anchorFill: '#0F172A',
+        anchorStroke: '#60A5FA',
+        ruleGradStart: '#F59E0B',
+        ruleGradEnd: '#60A5FA',
+        emblemBg: '#1E293B',
+        emblemBorder: '#334155',
+        /** ダーク装丁・箔押しレザー図鑑用カラー */
+        paperStart: '#1C2538',
+        paperEnd: '#131A29',
+        paperEdge: '#2D3A52',
+        bookCover: '#2563EB',
+        bookCoverEdge: '#1D4ED8',
+        spineCrease: '#334155',
+        goldAccent: '#F59E0B',
+        goldSoft: '#FBBF24',
+        ribbonFill: '#EF4444',
+        ribbonShadow: '#B91C1C',
+        subtitleInk: '#94A3B8',
+      },
+    },
+  },
+
+  /** カテゴリー横スライド・ハードカバー図鑑本棚カルーセル用トークン */
+  categoryCarousel: {
+    sectionOuter: 'w-full pt-3 pb-1',
+    panel:
+      'w-full bg-gradient-to-b from-[#FBF9F5] to-[#F6F2EA] dark:from-[#141B2B] dark:to-[#101624] border border-[#E5DEC9] dark:border-[#242E42] rounded-xl px-3 sm:px-4 pt-3 pb-3.5 shadow-[0_1px_3px_rgba(28,25,23,0.06)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.35)]',
+    headerRow: 'flex items-center justify-between gap-3 mb-2.5',
+    headingGroup: 'flex items-center gap-2 min-w-0',
+    headingIcon: 'text-[#B45309] dark:text-[#FBBF24] shrink-0',
+    headingLabel: 'font-display text-xs font-semibold tracking-tight text-[#57534E] dark:text-[#94A3B8] shrink-0',
+    headingDivider: 'text-[#D6CEBE] dark:text-[#334155] select-none shrink-0',
+    activeCaption: 'font-sans text-xs font-semibold text-[#1C1917] dark:text-[#F1F5F9] truncate',
+    volumeCountText: 'hidden sm:inline font-mono text-[11px] tabular-nums text-[#78716C] dark:text-[#64748B] shrink-0',
+    navControls: 'flex items-center gap-1.5 shrink-0',
+    navButton:
+      'inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E2D9C8] dark:border-[#242E42] bg-[#FFFFFF] dark:bg-[#1A2233] hover:bg-[#F3ECE0] dark:hover:bg-[#243047] text-[#1C1917] dark:text-[#F1F5F9] transition-colors duration-150 ease-out cursor-pointer disabled:opacity-35 disabled:hover:bg-[#FFFFFF] dark:disabled:hover:bg-[#1A2233] disabled:cursor-not-allowed',
+    viewport: 'relative w-full',
+    track:
+      'no-scrollbar flex flex-row flex-nowrap items-end gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory pt-2.5 pb-2 px-0.5 select-none',
+    trackDragging: 'cursor-grabbing scroll-auto',
+    trackIdle: 'cursor-grab',
+    fadeLeft:
+      'pointer-events-none absolute inset-y-0 left-0 w-7 z-20 bg-gradient-to-r from-[#F9F6F0] dark:from-[#121928] to-transparent transition-opacity duration-150',
+    fadeRight:
+      'pointer-events-none absolute inset-y-0 right-0 w-7 z-20 bg-gradient-to-l from-[#F9F6F0] dark:from-[#121928] to-transparent transition-opacity duration-150',
+    fadeVisible: 'opacity-100',
+    fadeHidden: 'opacity-0',
+    /** 本棚の棚板ライン（本の列を視覚的に支える） */
+    shelfLedge:
+      'w-full h-2 rounded-full bg-gradient-to-b from-[#E7DEC9] via-[#D8CCB4] to-[#C8B99E] dark:from-[#263147] dark:via-[#1C2538] dark:to-[#121826] shadow-[0_2px_4px_rgba(28,25,23,0.12)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.45)]',
+    /** ハードカバー本カード（左側が背表紙・右側が角丸小口・下部にページ厚み） */
+    cardBase:
+      'group relative flex flex-col w-[118px] sm:w-[130px] shrink-0 snap-start rounded-r-xl rounded-l-[4px] border overflow-visible text-left transition-transform duration-150 ease-out cursor-pointer hover:-translate-y-1',
+    cardActive:
+      '-translate-y-1 bg-[#FFFFFF] dark:bg-[#182236] border-[#2563EB] dark:border-[#60A5FA] shadow-[0_6px_16px_-4px_rgba(37,99,235,0.24),0_2px_4px_rgba(28,25,23,0.08)] dark:shadow-[0_8px_18px_-4px_rgba(59,130,246,0.34)]',
+    cardIdle:
+      'bg-[#FFFDFA] dark:bg-[#141B2B] border-[#DDD3C2] dark:border-[#2A354D] hover:border-[#B6A78E] dark:hover:border-[#475569] shadow-[0_2px_6px_rgba(28,25,23,0.08)] dark:shadow-[0_3px_8px_rgba(0,0,0,0.36)]',
+    /** 本体の表紙コンテナ（背表紙ストリップ＋表紙本文） */
+    bookBody: 'relative flex flex-row w-full rounded-tr-[11px] rounded-tl-[3px] overflow-hidden',
+    /** 左端の布張り背表紙と折れ目グルーヴ */
+    bookSpine:
+      'relative w-[10px] shrink-0 border-r border-[#0F172A]/12 dark:border-[#000000]/35',
+    bookSpineHighlight:
+      'absolute inset-y-0 left-[2px] w-[1px] bg-[#FFFFFF]/45 dark:bg-[#FFFFFF]/18',
+    /** 表紙コンテンツ内側 */
+    bookCoverInner: 'flex-1 min-w-0 flex flex-col p-1.5',
+    /** 表紙の図版窓（額縁ヘアライン付き） */
+    artworkFrame:
+      'relative w-full aspect-[120/68] rounded-[6px] overflow-hidden border border-[#E2D9C8] dark:border-[#2A354D] mb-1.5',
+    artworkSvg:
+      'w-full h-full block transition-transform duration-200 ease-out group-hover:scale-[1.04]',
+    /** 表紙下部タイトル・件数帯 */
+    cardFooter: 'flex items-center justify-between gap-1 px-0.5 pb-0.5 min-w-0',
+    cardLabelActive:
+      'font-sans text-xs font-bold text-[#1D4ED8] dark:text-[#93C5FD] truncate',
+    cardLabelIdle:
+      'font-sans text-xs font-semibold text-[#1C1917] dark:text-[#E2E8F0] truncate',
+    cardCountActive:
+      'font-mono text-[10px] font-semibold tabular-nums text-[#2563EB] dark:text-[#60A5FA] shrink-0',
+    cardCountIdle:
+      'font-mono text-[10px] tabular-nums text-[#78716C] dark:text-[#94A3B8] shrink-0',
+    /** 本の下側に見える重なったページ小口（紙束の厚み表現） */
+    bookPageEdges:
+      'w-full h-[6px] rounded-br-[10px] rounded-bl-[2px] border-t border-[#E5DAC8] dark:border-[#2A354D] bg-gradient-to-b from-[#F5EFE2] via-[#FDFBF7] to-[#E6DBC8] dark:from-[#232E44] dark:via-[#2C3954] dark:to-[#1B2436] flex flex-col justify-evenly px-1.5',
+    bookPageLeafLine: 'w-full h-[1px] bg-[#D6C7B2]/75 dark:bg-[#475569]/55',
+    /** 選択中の本に掛かる栞（しおり）リボン */
+    bookmarkRibbon:
+      'pointer-events-none absolute -top-2 right-2.5 z-10 w-3.5 h-5 drop-shadow-[0_1px_2px_rgba(15,23,42,0.25)]',
+    bookmarkRibbonFill: 'fill-[#DC2626] dark:fill-[#EF4444]',
+    bookmarkRibbonStroke: 'stroke-[#991B1B] dark:stroke-[#FCA5A5]',
+  },
+
+  /** カテゴリー専用SVGアートワークおよびハードカバー背表紙用カラーパレット（全17種・ライト/ダーク対応） */
+  categoryArtworkPalettes: {
+    all: { bgStart: '#EFF6FF', bgEnd: '#DBEAFE', darkBgStart: '#172554', darkBgEnd: '#1E293B', primary: '#2563EB', secondary: '#0EA5E9', accent: '#F59E0B', stroke: '#1E3A8A', darkStroke: '#93C5FD', spineClass: 'bg-[#1D4ED8] dark:bg-[#2563EB]' },
+    interface: { bgStart: '#EEF2FF', bgEnd: '#E0E7FF', darkBgStart: '#1E1B4B', darkBgEnd: '#1E293B', primary: '#4F46E5', secondary: '#6366F1', accent: '#38BDF8', stroke: '#312E81', darkStroke: '#A5B4FC', spineClass: 'bg-[#4338CA] dark:bg-[#4F46E5]' },
+    technology: { bgStart: '#ECFEFF', bgEnd: '#CFFAFE', darkBgStart: '#083344', darkBgEnd: '#0F172A', primary: '#0891B2', secondary: '#06B6D4', accent: '#F59E0B', stroke: '#164E63', darkStroke: '#67E8F9', spineClass: 'bg-[#0E7490] dark:bg-[#0891B2]' },
+    ecommerce: { bgStart: '#FFF7ED', bgEnd: '#FFEDD5', darkBgStart: '#431407', darkBgEnd: '#1E293B', primary: '#EA580C', secondary: '#F97316', accent: '#10B981', stroke: '#7C2D12', darkStroke: '#FDBA74', spineClass: 'bg-[#C2410C] dark:bg-[#EA580C]' },
+    media: { bgStart: '#FDF2F8', bgEnd: '#FCE7F3', darkBgStart: '#500724', darkBgEnd: '#1E293B', primary: '#DB2777', secondary: '#EC4899', accent: '#8B5CF6', stroke: '#831843', darkStroke: '#F9A8D4', spineClass: 'bg-[#BE185D] dark:bg-[#DB2777]' },
+    communication: { bgStart: '#F0F9FF', bgEnd: '#E0F2FE', darkBgStart: '#0C4A6E', darkBgEnd: '#0F172A', primary: '#0284C7', secondary: '#38BDF8', accent: '#22C55E', stroke: '#075985', darkStroke: '#7DD3FC', spineClass: 'bg-[#0369A1] dark:bg-[#0284C7]' },
+    social: { bgStart: '#FFF1F2', bgEnd: '#FFE4E6', darkBgStart: '#4C0519', darkBgEnd: '#1E293B', primary: '#E11D48', secondary: '#FB7185', accent: '#3B82F6', stroke: '#881337', darkStroke: '#FDA4AF', spineClass: 'bg-[#BE123C] dark:bg-[#E11D48]' },
+    security: { bgStart: '#ECFDF5', bgEnd: '#D1FAE5', darkBgStart: '#022C22', darkBgEnd: '#0F172A', primary: '#059669', secondary: '#10B981', accent: '#3B82F6', stroke: '#064E3B', darkStroke: '#6EE7B7', spineClass: 'bg-[#047857] dark:bg-[#059669]' },
+    creative: { bgStart: '#F5F3FF', bgEnd: '#EDE9FE', darkBgStart: '#2E1065', darkBgEnd: '#1E293B', primary: '#7C3AED', secondary: '#A855F7', accent: '#F43F5E', stroke: '#4C1D95', darkStroke: '#C4B5FD', spineClass: 'bg-[#6D28D9] dark:bg-[#7C3AED]' },
+    business: { bgStart: '#F8FAFC', bgEnd: '#E2E8F0', darkBgStart: '#1E293B', darkBgEnd: '#0F172A', primary: '#0F766E', secondary: '#2563EB', accent: '#D97706', stroke: '#1E293B', darkStroke: '#94A3B8', spineClass: 'bg-[#0F766E] dark:bg-[#0D9488]' },
+    medical: { bgStart: '#FEF2F2', bgEnd: '#FEE2E2', darkBgStart: '#450A0A', darkBgEnd: '#1E293B', primary: '#DC2626', secondary: '#EF4444', accent: '#0EA5E9', stroke: '#7F1D1D', darkStroke: '#FCA5A5', spineClass: 'bg-[#B91C1C] dark:bg-[#DC2626]' },
+    education: { bgStart: '#FEFCE8', bgEnd: '#FEF3C7', darkBgStart: '#422006', darkBgEnd: '#1E293B', primary: '#D97706', secondary: '#F59E0B', accent: '#2563EB', stroke: '#78350F', darkStroke: '#FCD34D', spineClass: 'bg-[#B45309] dark:bg-[#D97706]' },
+    nature: { bgStart: '#F0FDF4', bgEnd: '#DCFCE7', darkBgStart: '#052E16', darkBgEnd: '#0F172A', primary: '#16A34A', secondary: '#22C55E', accent: '#F59E0B', stroke: '#14532D', darkStroke: '#86EFAC', spineClass: 'bg-[#15803D] dark:bg-[#16A34A]' },
+    creatures: { bgStart: '#F0FDFA', bgEnd: '#CCFBF1', darkBgStart: '#042F2E', darkBgEnd: '#0F172A', primary: '#0D9488', secondary: '#14B8A6', accent: '#F97316', stroke: '#134E4A', darkStroke: '#5EEAD4', spineClass: 'bg-[#0F766E] dark:bg-[#14B8A6]' },
+    lifestyle: { bgStart: '#FFFBEB', bgEnd: '#FDE68A', darkBgStart: '#451A03', darkBgEnd: '#1E293B', primary: '#B45309', secondary: '#D97706', accent: '#E11D48', stroke: '#78350F', darkStroke: '#FDE68A', spineClass: 'bg-[#92400E] dark:bg-[#B45309]' },
+    mobility: { bgStart: '#EFF6FF', bgEnd: '#E0F2FE', darkBgStart: '#172554', darkBgEnd: '#0F172A', primary: '#1D4ED8', secondary: '#0284C7', accent: '#EF4444', stroke: '#1E3A8A', darkStroke: '#93C5FD', spineClass: 'bg-[#1E40AF] dark:bg-[#2563EB]' },
+    gaming: { bgStart: '#FAF5FF', bgEnd: '#F3E8FF', darkBgStart: '#3B0764', darkBgEnd: '#0F172A', primary: '#9333EA', secondary: '#6366F1', accent: '#10B981', stroke: '#581C87', darkStroke: '#D8B4FE', spineClass: 'bg-[#7E22CE] dark:bg-[#9333EA]' },
   },
 
   /** ページネーションバー用デザイントークン（全画面幅で1行に収まるスマート設計） */
@@ -593,7 +756,7 @@ export const GLOBAL_THEME = {
     prevButtonOrder: 'order-1',
     nextButtonOrder: 'order-3',
     pageStrip:
-      'order-2 hidden sm:flex lg:hidden xl:flex items-center gap-0.5 px-0.5 py-0.5 rounded-lg bg-[#F1F4F8]/80 dark:bg-[#0B0F17]/60 border border-[#E2E6EC]/80 dark:border-[#242E42]/80',
+      'order-2 hidden sm:flex items-center gap-0.5 px-0.5 py-0.5 rounded-lg bg-[#F1F4F8]/80 dark:bg-[#0B0F17]/60 border border-[#E2E6EC]/80 dark:border-[#242E42]/80',
     pageButtonBase:
       'inline-flex items-center justify-center min-w-[28px] h-7 px-1.5 rounded-md font-mono text-xs tabular-nums transition-colors duration-150 ease-out cursor-pointer',
     pageButtonActive:
@@ -603,7 +766,7 @@ export const GLOBAL_THEME = {
     ellipsis:
       'inline-flex items-center justify-center w-5 h-7 text-xs text-[#64748B] dark:text-[#64748B] select-none',
     jumpSelectWrapper:
-      'relative inline-flex items-center order-2 sm:order-4 lg:order-2 xl:order-4 sm:ml-1 lg:ml-0 xl:ml-1',
+      'relative inline-flex items-center order-2 sm:order-4 sm:ml-1',
     jumpSelect:
       'appearance-none h-8 pl-2.5 pr-6 rounded-lg border border-[#E2E6EC] dark:border-[#242E42] bg-[#F1F4F8] dark:bg-[#1A2233] hover:bg-[#E2E8F0] dark:hover:bg-[#243047] text-[#0F172A] dark:text-[#F1F5F9] font-mono text-xs font-medium tabular-nums transition-colors duration-150 ease-out cursor-pointer',
     jumpSelectIcon:

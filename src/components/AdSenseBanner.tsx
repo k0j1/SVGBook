@@ -4,14 +4,14 @@ import { adSenseService } from '../services/AdSenseService';
 import { GLOBAL_THEME } from '../theme/theme';
 
 /**
- * Google AdSense レスポンシブ広告ユニット（SVGBook）を描画する再利用可能コンポーネント。
- * カタログ一覧の開始・終了位置およびアイコンプレビュー画面に配置する。
+ * Google AdSense 広告ユニット（SVGBook）を描画する再利用可能コンポーネント。
+ * カテゴリー上部は横長バナー形式（horizontal）、一覧下部およびプレビュー画面は自動レスポンシブ形式で表示する。
  */
 
-export type AdSensePlacement = 'catalogTop' | 'catalogBottom' | 'inspector';
+export type AdSensePlacement = 'categoryTop' | 'catalogTop' | 'catalogBottom' | 'inspector';
 
 export interface AdSenseBannerProps {
-  /** 広告の配置位置に応じたレイアウトトークン切替 */
+  /** 広告の配置位置に応じたレイアウト・サイズ形式の切替 */
   readonly placement: AdSensePlacement;
   /** AdSense クライアントID（既定: APP_CONFIG.adsense.client） */
   readonly adClient?: string;
@@ -61,12 +61,28 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
     };
   }, [adClient, adSlot, placement]);
 
-  const wrapperClass =
-    placement === 'catalogTop'
+  // カテゴリー直上の広告のみスクエア化を抑止し、横長バナーサイズ（horizontal）を適用する
+  const isHorizontalTop = placement === 'categoryTop';
+
+  const wrapperClass = isHorizontalTop
+    ? GLOBAL_THEME.adSlot.categoryTopWrapper
+    : placement === 'catalogTop'
       ? GLOBAL_THEME.adSlot.catalogTopWrapper
       : placement === 'catalogBottom'
         ? GLOBAL_THEME.adSlot.catalogBottomWrapper
         : GLOBAL_THEME.adSlot.inspectorWrapper;
+
+  const insClass = isHorizontalTop
+    ? GLOBAL_THEME.adSlot.insElementHorizontal
+    : GLOBAL_THEME.adSlot.insElement;
+
+  const adFormat = isHorizontalTop
+    ? APP_CONFIG.adsense.horizontalFormat
+    : APP_CONFIG.adsense.format;
+
+  const fullWidthResponsive = isHorizontalTop
+    ? APP_CONFIG.adsense.horizontalFullWidthResponsive
+    : APP_CONFIG.adsense.fullWidthResponsive;
 
   return (
     <div
@@ -77,11 +93,11 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
       {/* SVGBook */}
       <ins
         ref={insRef}
-        className={GLOBAL_THEME.adSlot.insElement}
+        className={insClass}
         data-ad-client={adClient}
         data-ad-slot={adSlot}
-        data-ad-format={APP_CONFIG.adsense.format}
-        data-full-width-responsive={String(APP_CONFIG.adsense.fullWidthResponsive)}
+        data-ad-format={adFormat}
+        data-full-width-responsive={String(fullWidthResponsive)}
       />
     </div>
   );

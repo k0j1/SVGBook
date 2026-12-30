@@ -9,9 +9,11 @@ import {
   X,
 } from 'lucide-react';
 import { NavGroupId } from '../domain/SvgCategory';
+import { ThemeMode } from '../services/PreferencesRepository';
 import { CatalogViewLayout } from '../services/SvgCatalogService';
 import { GLOBAL_THEME } from '../theme/theme';
 import { IconTooltip } from './IconTooltip';
+import { SvgBrandTitle } from './SvgBrandTitle';
 import { ToolbarColorPicker } from './ToolbarColorPicker';
 
 /**
@@ -29,6 +31,7 @@ export interface FilterToolbarProps {
   readonly viewLayout: CatalogViewLayout;
   readonly activeNavGroup: NavGroupId;
   readonly listAutoAnimate: boolean;
+  readonly themeMode: ThemeMode;
   readonly onQueryChange: (value: string) => void;
   readonly onCatalogColorChange: (nextColor: string) => void;
   readonly onViewLayoutChange: (layout: CatalogViewLayout) => void;
@@ -59,6 +62,7 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
   viewLayout,
   activeNavGroup,
   listAutoAnimate,
+  themeMode,
   onQueryChange,
   onCatalogColorChange,
   onViewLayoutChange,
@@ -88,10 +92,10 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
       <div
         className={`${GLOBAL_THEME.spacing.pageContainer} ${GLOBAL_THEME.spacing.toolbarCompactPadding} flex flex-col ${GLOBAL_THEME.spacing.stackNormal}`}
       >
-        {/* 上段: タイトル・簡潔な件数メタ情報 */}
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h1 className={`${GLOBAL_THEME.typography.heroTitle} ${GLOBAL_THEME.text.primary}`}>
-            SVG 図鑑
+        {/* 上段: リッチSVGタイトル・簡潔な件数メタ情報 */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <h1 className="inline-flex items-center">
+            <SvgBrandTitle variant="hero" themeMode={themeMode} />
           </h1>
           <div
             className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 ${GLOBAL_THEME.typography.meta} ${GLOBAL_THEME.text.secondary}`}

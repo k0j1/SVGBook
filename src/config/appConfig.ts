@@ -8,7 +8,7 @@ export const APP_CONFIG = {
   /** 英語サブタイトル */
   appSubtitle: 'Vector Specimen Atlas',
   /** タイトル画面に表示するセマンティックバージョン（修正ごとに3桁目を更新） */
-  version: 'v1.0.41',
+  version: 'v1.0.44',
   /** ローカルストレージのキー名 */
   storageKeys: {
     favorites: 'svg_zukan_favorites_v1',
@@ -25,7 +25,9 @@ export const APP_CONFIG = {
     client: 'ca-pub-2980262928639137',
     slot: '9530722577',
     format: 'auto',
+    horizontalFormat: 'horizontal',
     fullWidthResponsive: true,
+    horizontalFullWidthResponsive: false,
     unitLabel: 'SVGBook',
   },
   /** デフォルトのSVG描画オプション */
