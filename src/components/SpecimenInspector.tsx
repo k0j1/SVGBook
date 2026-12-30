@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bookmark,
   Check,
@@ -91,6 +91,39 @@ export const SpecimenInspector: React.FC<SpecimenInspectorProps> = ({
   const [isExportingPng, setIsExportingPng] = useState<boolean>(false);
   const [isStageHovered, setIsStageHovered] = useState<boolean>(false);
   const [stageClickTrigger, setStageClickTrigger] = useState<number>(0);
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return true;
+    }
+    try {
+      return window.matchMedia('(min-width: 1024px)').matches;
+    } catch {
+      return true;
+    }
+  });
+
+  /** デスクトップ固定表示とモバイルシートで広告ユニットが二重マウントされないよう画面幅を監視 */
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined;
+    }
+    let mediaQuery: MediaQueryList | null = null;
+    try {
+      mediaQuery = window.matchMedia('(min-width: 1024px)');
+      const handleChange = (event: MediaQueryListEvent): void => {
+        setIsDesktopViewport(event.matches);
+      };
+      setIsDesktopViewport(mediaQuery.matches);
+      if (typeof mediaQuery.addEventListener === 'function') {
+        mediaQuery.addEventListener('change', handleChange);
+        return () => mediaQuery?.removeEventListener('change', handleChange);
+      }
+      mediaQuery.addListener(handleChange);
+      return () => mediaQuery?.removeListener(handleChange);
+    } catch {
+      return undefined;
+    }
+  }, []);
 
   const activeBackdrop = GLOBAL_THEME.previewBackdrops[backdropId];
   const animationProfile = useMemo(() => svgAnimationResolver.resolve(asset), [asset]);
@@ -150,7 +183,7 @@ export const SpecimenInspector: React.FC<SpecimenInspectorProps> = ({
         ? 'ソリッド'
         : 'ライン';
 
-  const inspectorBody = (
+  const renderInspectorBody = (adSlotKey: string): React.ReactElement => (
     <div
       className={`${GLOBAL_THEME.surfaces.panel} border ${GLOBAL_THEME.borders.hairline} ${GLOBAL_THEME.radii.sheet} ${GLOBAL_THEME.spacing.panelPadding} flex flex-col ${GLOBAL_THEME.spacing.stackLoose} min-w-0 max-w-full`}
     >
@@ -476,8 +509,11 @@ export const SpecimenInspector: React.FC<SpecimenInspectorProps> = ({
         </pre>
       </div>
 
-      {/* ファイルダウンロードアクション（SVG / PNG） */}
-      <div className={`pt-4 border-t ${GLOBAL_THEME.borders.hairline} flex flex-col gap-2.5`}>
+      {/* ファイルダウンロードアクション（SVG / PNG）＋ダウンロードボタン付近の横長広告枠 */}
+      <div className={`pt-4 border-t ${GLOBAL_THEME.borders.hairline} flex flex-col ${GLOBAL_THEME.spacing.stackNormal}`}>
+        {/* ダウンロードボタン直上の横長広告バナー */}
+        <AdSenseBanner key={adSlotKey} placement="inspector" />
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button
             type="button"
@@ -525,24 +561,23 @@ export const SpecimenInspector: React.FC<SpecimenInspectorProps> = ({
           </div>
         </div>
       </div>
-
-      {/* アイコンプレビュー画面内 広告枠 */}
-      <AdSenseBanner placement="inspector" />
     </div>
   );
 
   return (
     <>
-      {/* デスクトップ固定インスペクター */}
-      <aside
-        aria-label="SVG標本インスペクター"
-        className={`hidden lg:block ${GLOBAL_THEME.sizing.inspectorWidth} ${GLOBAL_THEME.layout.stickyInspector}`}
-      >
-        {inspectorBody}
-      </aside>
+      {/* デスクトップ固定インスペクター（デスクトップ表示時のみマウントし非表示広告スロットの競合を防止） */}
+      {isDesktopViewport && (
+        <aside
+          aria-label="SVG標本インスペクター"
+          className={`hidden lg:block ${GLOBAL_THEME.sizing.inspectorWidth} ${GLOBAL_THEME.layout.stickyInspector}`}
+        >
+          {renderInspectorBody('inspector-desktop')}
+        </aside>
+      )}
 
       {/* モバイル用ボトムシートインスペクター */}
-      {isMobileOpen && (
+      {!isDesktopViewport && isMobileOpen && (
         <div
           role="dialog"
           aria-modal="true"
@@ -554,7 +589,7 @@ export const SpecimenInspector: React.FC<SpecimenInspectorProps> = ({
             className={`${GLOBAL_THEME.layout.mobileSheetBody} ${GLOBAL_THEME.shadows.elevated}`}
             onClick={(event) => event.stopPropagation()}
           >
-            {inspectorBody}
+            {renderInspectorBody(`inspector-mobile-${asset.id}`)}
           </div>
         </div>
       )}

@@ -578,10 +578,42 @@ export const GLOBAL_THEME = {
       'w-full max-w-[970px] mx-auto min-w-0 flex items-center justify-center overflow-hidden rounded-lg',
     catalogTopWrapper: 'w-full min-w-0 overflow-hidden',
     catalogBottomWrapper: 'w-full min-w-0 overflow-hidden pt-2',
-    inspectorWrapper: 'pt-4 border-t border-[#E2E6EC] dark:border-[#242E42] w-full min-w-0 overflow-hidden',
+    /** 詳細プレビュー画面のダウンロードボタン付近に配置する横長バナーラッパー */
+    inspectorWrapper:
+      'w-full min-w-0 shrink-0 flex items-center justify-center overflow-hidden rounded-lg bg-[#F1F4F8]/60 dark:bg-[#1A2233]/60 border border-[#E2E6EC] dark:border-[#242E42]',
+    /** 保存完了モーダル内に配置するディスプレイ広告ラッパー */
+    downloadModalWrapper:
+      'w-full min-w-0 min-h-[250px] shrink-0 flex items-center justify-center overflow-hidden rounded-lg bg-[#F1F4F8]/60 dark:bg-[#1A2233]/60 border border-[#E2E6EC] dark:border-[#242E42]',
     insElement: 'adsbygoogle block w-full',
     /** 上部専用の横長バナーサイズ（モバイル 60px / デスクトップ 90px の横長固定高） */
     insElementHorizontal: 'adsbygoogle block w-full h-[60px] sm:h-[90px]',
+    /** インスペクター内のダウンロードボタン付近用横長バナーサイズ（幅350〜400pxに最適化） */
+    insElementInspectorHorizontal: 'adsbygoogle block w-full h-[60px] min-h-[60px]',
+    /** 保存完了モーダル用のディスプレイ広告サイズ（標準レクタングル 250px以上を確保） */
+    insElementDisplay: 'adsbygoogle block w-full min-h-[250px]',
+  },
+
+  /** SVG/PNG保存完了モーダル（メッセージ＋ディスプレイ広告）用トークン */
+  downloadModal: {
+    backdrop:
+      'fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/50 dark:bg-[#000000]/70 backdrop-blur-xs',
+    panel:
+      'w-full max-w-[420px] max-h-[90dvh] overflow-y-auto bg-[#FFFFFF] dark:bg-[#131926] border border-[#E2E6EC] dark:border-[#242E42] rounded-xl shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16)] dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.55)] p-5 flex flex-col gap-4',
+    header: 'flex items-start justify-between gap-3',
+    titleGroup: 'flex items-start gap-3 min-w-0',
+    successIconBox:
+      'inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-[#F0FDF4] dark:bg-[#052E16] border border-[#BBF7D0] dark:border-[#166534] text-[#15803D] dark:text-[#4ADE80]',
+    titleStack: 'min-w-0 flex flex-col gap-0.5',
+    closeIconButton:
+      'inline-flex items-center justify-center p-2 rounded-lg bg-[#F1F4F8] dark:bg-[#1A2233] hover:bg-[#F3F6FA] dark:hover:bg-[#1B2436] text-[#475569] dark:text-[#94A3B8] min-h-[40px] min-w-[40px] shrink-0 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF] dark:focus-visible:ring-[#60A5FA] dark:focus-visible:ring-offset-[#0B0F17] cursor-pointer',
+    messageBox:
+      'px-3.5 py-2.5 rounded-lg bg-[#F1F4F8] dark:bg-[#1A2233] border border-[#E2E6EC] dark:border-[#242E42] flex flex-col gap-1',
+    adSection: 'flex flex-col gap-1.5 w-full min-w-0',
+    adCaption:
+      'font-sans text-[11px] font-medium tracking-wide text-[#64748B] dark:text-[#64748B] text-center',
+    footer: 'pt-1 flex items-center justify-end',
+    primaryCloseButton:
+      'w-full inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-lg bg-[#2563EB] dark:bg-[#3B82F6] hover:bg-[#1D4ED8] dark:hover:bg-[#2563EB] text-[#FFFFFF] font-sans text-xs font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF] dark:focus-visible:ring-[#60A5FA] dark:focus-visible:ring-offset-[#0B0F17] cursor-pointer',
   },
 
   /** タイトル「SVG図鑑」本アイコン＋シンプルSVGワードマーク用トークン */

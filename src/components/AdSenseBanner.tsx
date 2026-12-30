@@ -5,10 +5,16 @@ import { GLOBAL_THEME } from '../theme/theme';
 
 /**
  * Google AdSense 広告ユニット（SVGBook）を描画する再利用可能コンポーネント。
- * カテゴリー上部は横長バナー形式（horizontal）、一覧下部およびプレビュー画面は自動レスポンシブ形式で表示する。
+ * カテゴリー上部および詳細プレビュー画面は横長バナー形式（horizontal）、
+ * 一覧下部および保存完了モーダルはディスプレイ（自動レスポンシブ）形式で表示する。
  */
 
-export type AdSensePlacement = 'categoryTop' | 'catalogTop' | 'catalogBottom' | 'inspector';
+export type AdSensePlacement =
+  | 'categoryTop'
+  | 'catalogTop'
+  | 'catalogBottom'
+  | 'inspector'
+  | 'downloadModal';
 
 export interface AdSenseBannerProps {
   /** 広告の配置位置に応じたレイアウト・サイズ形式の切替 */
@@ -24,68 +30,109 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
   adClient = APP_CONFIG.adsense.client,
   adSlot = APP_CONFIG.adsense.slot,
 }) => {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const insRef = useRef<HTMLModElement | null>(null);
 
   useEffect(() => {
     const target = insRef.current;
+    const wrapper = wrapperRef.current;
     if (!target) {
       return undefined;
     }
 
-    // 表示幅が確定していれば即座に広告リクエストを実行
-    if (adSenseService.requestAdRender(target)) {
-      return undefined;
-    }
-
-    // レスポンシブ切替等で現在非表示（幅 0）の場合は、表示幅が確保された時点で1回だけ初期化
-    if (typeof ResizeObserver === 'undefined') {
-      return undefined;
-    }
-
     let observer: ResizeObserver | null = null;
-    try {
-      observer = new ResizeObserver(() => {
-        if (adSenseService.requestAdRender(target) && observer) {
-          observer.disconnect();
+    let rafId: number | null = null;
+    let isDisposed = false;
+
+    const tryInitOrObserve = (): void => {
+      if (isDisposed) {
+        return;
+      }
+
+      // 表示幅が確定していれば即座に広告リクエストを実行
+      if (adSenseService.requestAdRender(target)) {
+        return;
+      }
+
+      // レスポンシブ切替やシート展開直後で幅 0 の場合は、表示幅が確保された時点で1回だけ初期化
+      if (typeof ResizeObserver === 'undefined') {
+        return;
+      }
+
+      try {
+        observer = new ResizeObserver(() => {
+          if (isDisposed) {
+            return;
+          }
+          if (adSenseService.requestAdRender(target) && observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        });
+        observer.observe(target);
+        if (wrapper) {
+          observer.observe(wrapper);
         }
+      } catch {
+        // ResizeObserver 非対応または例外発生時は安全にスキップ
+      }
+    };
+
+    // モーダルやモバイルシート展開直後のレイアウト確定を待ってから初期化を実行
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        tryInitOrObserve();
       });
-      observer.observe(target);
-    } catch {
-      return undefined;
+    } else {
+      tryInitOrObserve();
     }
 
     return () => {
+      isDisposed = true;
+      if (rafId !== null && typeof window !== 'undefined') {
+        window.cancelAnimationFrame(rafId);
+      }
       if (observer) {
         observer.disconnect();
       }
     };
   }, [adClient, adSlot, placement]);
 
-  // カテゴリー直上の広告のみスクエア化を抑止し、横長バナーサイズ（horizontal）を適用する
-  const isHorizontalTop = placement === 'categoryTop';
+  // カテゴリー直上および詳細プレビュー内はスクエア化を抑止し、横長バナー形式（horizontal）を適用する
+  const isHorizontalBanner = placement === 'categoryTop' || placement === 'inspector';
 
-  const wrapperClass = isHorizontalTop
-    ? GLOBAL_THEME.adSlot.categoryTopWrapper
-    : placement === 'catalogTop'
-      ? GLOBAL_THEME.adSlot.catalogTopWrapper
-      : placement === 'catalogBottom'
-        ? GLOBAL_THEME.adSlot.catalogBottomWrapper
-        : GLOBAL_THEME.adSlot.inspectorWrapper;
+  const wrapperClass =
+    placement === 'categoryTop'
+      ? GLOBAL_THEME.adSlot.categoryTopWrapper
+      : placement === 'catalogTop'
+        ? GLOBAL_THEME.adSlot.catalogTopWrapper
+        : placement === 'catalogBottom'
+          ? GLOBAL_THEME.adSlot.catalogBottomWrapper
+          : placement === 'downloadModal'
+            ? GLOBAL_THEME.adSlot.downloadModalWrapper
+            : GLOBAL_THEME.adSlot.inspectorWrapper;
 
-  const insClass = isHorizontalTop
-    ? GLOBAL_THEME.adSlot.insElementHorizontal
-    : GLOBAL_THEME.adSlot.insElement;
+  const insClass =
+    placement === 'categoryTop'
+      ? GLOBAL_THEME.adSlot.insElementHorizontal
+      : placement === 'inspector'
+        ? GLOBAL_THEME.adSlot.insElementInspectorHorizontal
+        : placement === 'downloadModal'
+          ? GLOBAL_THEME.adSlot.insElementDisplay
+          : GLOBAL_THEME.adSlot.insElement;
 
-  const adFormat = isHorizontalTop
+  const adFormat = isHorizontalBanner
     ? APP_CONFIG.adsense.horizontalFormat
     : APP_CONFIG.adsense.format;
 
-  const fullWidthResponsive = isHorizontalTop
+  const fullWidthResponsive = isHorizontalBanner
     ? APP_CONFIG.adsense.horizontalFullWidthResponsive
     : APP_CONFIG.adsense.fullWidthResponsive;
 
   return (
     <div
+      ref={wrapperRef}
       aria-label="スポンサー広告"
       data-ad-placement={placement}
       className={wrapperClass}

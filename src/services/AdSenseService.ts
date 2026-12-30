@@ -15,12 +15,12 @@ export class AdSenseService {
   private readonly initializedElements = new WeakSet<HTMLElement>();
 
   /**
-   * 対象の <ins class="adsbygoogle"> 要素が描画可能（表示幅 > 0）かつ未初期化であれば
-   * adsbygoogle.push({}) を1回だけ安全に実行する。
-   * 初期化を実行または既に完了している場合は true、幅0等で待機が必要な場合は false を返す。
+   * 対象の <ins class="adsbygoogle"> 要素がDOM接続済みかつ描画可能（表示幅 > 0）であり、
+   * 未初期化であれば adsbygoogle.push({}) を1回だけ安全に実行する。
+   * 初期化を実行または既に完了している場合は true、幅0や非表示で待機が必要な場合は false を返す。
    */
   public requestAdRender(insElement: HTMLElement | null): boolean {
-    if (typeof window === 'undefined' || !insElement) {
+    if (typeof window === 'undefined' || !insElement || !insElement.isConnected) {
       return true;
     }
 
@@ -33,7 +33,7 @@ export class AdSenseService {
     }
 
     // 非表示レイアウト（hidden lg:block 等）で幅0の間に push すると TagError となるため待機
-    if (insElement.offsetWidth <= 0) {
+    if (!this.isRenderable(insElement)) {
       return false;
     }
 
@@ -47,6 +47,23 @@ export class AdSenseService {
     }
 
     return true;
+  }
+
+  /**
+   * 対象要素が現在ビューポート上で非表示（display: none 等）でなく、
+   * 有効な表示幅を持っているかを判定する。
+   */
+  private isRenderable(element: HTMLElement): boolean {
+    try {
+      const style = window.getComputedStyle(element);
+      if (style.display === 'none' || style.visibility === 'hidden') {
+        return false;
+      }
+      const rect = element.getBoundingClientRect();
+      return Math.round(rect.width) > 0 && element.offsetWidth > 0;
+    } catch {
+      return element.offsetWidth > 0;
+    }
   }
 }
 

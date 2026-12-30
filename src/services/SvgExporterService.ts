@@ -11,6 +11,8 @@ import { AnimatedSvgCodeGenerator } from './AnimatedSvgCodeGenerator';
 export interface OperationResult {
   readonly ok: boolean;
   readonly message: string;
+  /** 保存処理成功時の出力ファイル名 */
+  readonly fileName?: string;
 }
 
 export class SvgExporterService {
@@ -128,7 +130,8 @@ export class SvgExporterService {
       this.triggerBlobDownload(blob, fileName);
       return {
         ok: true,
-        message: `${fileName} をダウンロードしました。`,
+        fileName,
+        message: `${fileName} を保存しました。`,
       };
     } catch {
       return {
@@ -191,7 +194,8 @@ export class SvgExporterService {
 
         return {
           ok: true,
-          message: `${fileName}（${safeSize}×${safeSize}px）をダウンロードしました。`,
+          fileName,
+          message: `${fileName}（${safeSize}×${safeSize}px）を保存しました。`,
         };
       } finally {
         URL.revokeObjectURL(objectUrl);

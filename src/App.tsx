@@ -7,6 +7,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AdSenseBanner } from './components/AdSenseBanner';
 import { BottomNavBar } from './components/BottomNavBar';
 import { CategoryCarousel } from './components/CategoryCarousel';
+import {
+  DownloadCompleteModal,
+  DownloadCompleteNotice,
+} from './components/DownloadCompleteModal';
 import { EmptyState } from './components/EmptyState';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FeedbackToast, ToastNotice } from './components/FeedbackToast';
@@ -102,8 +106,9 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
   // プレビュー（インスペクター）内だけで反映される専用カラー上書き（null時は一覧カラーを反映）
   const [previewColorOverride, setPreviewColorOverride] = useState<string | null>(null);
 
-  // カード上の直近コピー済みフィードバックIDおよびトースト通知状態
+  // カード上の直近コピー済みフィードバックID、保存完了モーダル状態およびトースト通知状態
   const [recentlyCopiedId, setRecentlyCopiedId] = useState<string | null>(null);
+  const [downloadNotice, setDownloadNotice] = useState<DownloadCompleteNotice | null>(null);
   const [toastNotice, setToastNotice] = useState<ToastNotice | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -427,28 +432,50 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
     [exporterService, showToast]
   );
 
-  /** 一覧カードからの単一SVGファイルダウンロード（一覧カラーを反映） */
+  /** 一覧カードからの単一SVGファイルダウンロード（一覧カラーを反映し保存完了＋ディスプレイ広告を表示） */
   const handleCatalogDownloadSvg = useCallback(
     (asset: SvgIconAsset): void => {
       const result = exporterService.downloadSvgFile(asset, catalogExportOptions);
-      showToast(result.ok ? 'success' : 'error', result.message);
+      if (result.ok) {
+        setDownloadNotice({
+          id: `dl-svg-${asset.id}-${Date.now()}`,
+          assetName: asset.nameJa,
+          fileName: result.fileName ?? asset.getFileName('svg'),
+          format: 'svg',
+          formatLabel: 'SVG形式',
+          message: result.message,
+        });
+        return;
+      }
+      showToast('error', result.message);
     },
     [exporterService, catalogExportOptions, showToast]
   );
 
-  /** インスペクターからの単一SVGファイルダウンロード（プレビュー専用カラーを反映） */
+  /** インスペクターからの単一SVGファイルダウンロード（プレビュー専用カラーを反映し保存完了＋ディスプレイ広告を表示） */
   const handleInspectorDownloadSvg = useCallback(
     (asset: SvgIconAsset): void => {
       const result = exporterService.downloadSvgFile(
         asset,
         inspectorRenderOptions
       );
-      showToast(result.ok ? 'success' : 'error', result.message);
+      if (result.ok) {
+        setDownloadNotice({
+          id: `dl-svg-${asset.id}-${Date.now()}`,
+          assetName: asset.nameJa,
+          fileName: result.fileName ?? asset.getFileName('svg'),
+          format: 'svg',
+          formatLabel: 'SVG形式',
+          message: result.message,
+        });
+        return;
+      }
+      showToast('error', result.message);
     },
     [exporterService, inspectorRenderOptions, showToast]
   );
 
-  /** インスペクターからの単一PNGファイルダウンロード（プレビュー専用カラーを反映） */
+  /** インスペクターからの単一PNGファイルダウンロード（プレビュー専用カラーを反映し保存完了＋ディスプレイ広告を表示） */
   const handleDownloadPng = useCallback(
     async (asset: SvgIconAsset, pixelSize: number): Promise<void> => {
       const result = await exporterService.downloadPngFile(
@@ -456,7 +483,18 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
         inspectorRenderOptions,
         pixelSize
       );
-      showToast(result.ok ? 'success' : 'error', result.message);
+      if (result.ok) {
+        setDownloadNotice({
+          id: `dl-png-${asset.id}-${Date.now()}`,
+          assetName: asset.nameJa,
+          fileName: result.fileName ?? asset.getFileName('png'),
+          format: 'png',
+          formatLabel: `PNG形式 (${pixelSize}×${pixelSize}px)`,
+          message: result.message,
+        });
+        return;
+      }
+      showToast('error', result.message);
     },
     [exporterService, inspectorRenderOptions, showToast]
   );
@@ -706,6 +744,12 @@ function SvgEncyclopediaWorkspace(): React.ReactElement {
           </span>
         </div>
       </footer>
+
+      {/* SVG/PNG保存完了メッセージ＋ディスプレイ広告モーダル */}
+      <DownloadCompleteModal
+        notice={downloadNotice}
+        onClose={() => setDownloadNotice(null)}
+      />
 
       {/* 操作完了・エラーフィードバック通知 */}
       <FeedbackToast
